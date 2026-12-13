@@ -369,8 +369,39 @@
         }
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pxSize}" height="${pxSize}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="100%" height="100%" fill="#ffffff"/><path d="${paths}" fill="#1c1917"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pxSize}" height="${pxSize}" viewBox="0 0 ${total} ${total}" style="width:100%;max-width:${pxSize}px;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="100%" height="100%" fill="#ffffff"/><path d="${paths}" fill="#1c1917"/></svg>`;
   }
 
-  global.QRGen = { toSvg, encodeData, buildMatrix };
+  function downloadPng(text, filename = "santkrupa-parlour-qr.png", sizePx = 1000) {
+    const { version, codewords } = encodeData(String(text));
+    const { size, grid } = buildMatrix(version, codewords);
+    const margin = 4;
+    const total = size + margin * 2;
+    const cell = Math.floor(sizePx / total);
+    const canvasSize = total * cell;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = canvasSize;
+    canvas.height = canvasSize;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+    ctx.fillStyle = "#0e0d0b";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c] === 1) {
+          ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+        }
+      }
+    }
+
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  global.QRGen = { toSvg, downloadPng, encodeData, buildMatrix };
 })(window);

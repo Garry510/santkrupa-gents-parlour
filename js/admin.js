@@ -35,6 +35,9 @@
     adminPhotoGrid: document.getElementById("adminPhotoGrid"),
     adminQrBox: document.getElementById("adminQrBox"),
     adminQrUrl: document.getElementById("adminQrUrl"),
+    permQrUrlInput: document.getElementById("permQrUrlInput"),
+    savePermQrBtn: document.getElementById("savePermQrBtn"),
+    downloadQrPngBtn: document.getElementById("downloadQrPngBtn"),
     printQrBtn: document.getElementById("printQrBtn"),
     settingsForm: document.getElementById("settingsForm"),
     setShopName: document.getElementById("setShopName"),
@@ -92,12 +95,30 @@
     });
   }
 
-  function renderQrPoster() {
+  const PERM_QR_KEY = "santkrupa_perm_qr_url_v1";
+
+  function getPermanentQrUrl() {
+    const savedLocal = (localStorage.getItem(PERM_QR_KEY) || "").trim();
+    const configured = (cfg.SITE_URL || "").trim();
+    const rawBase = savedLocal || configured;
+    if (rawBase) {
+      const clean = rawBase.replace(/\/+$/, "");
+      return clean.includes("?join=") ? clean : clean + "/?join=1";
+    }
     const basePath = window.location.pathname.replace(/admin(\.html)?$/i, "");
-    const customerUrl = window.location.origin + basePath + "index.html?join=1";
+    return window.location.origin + basePath + "?join=1";
+  }
+
+  function renderQrPoster() {
+    const customerUrl = getPermanentQrUrl();
+    if (els.permQrUrlInput) {
+      const savedLocal = (localStorage.getItem(PERM_QR_KEY) || "").trim();
+      const configured = (cfg.SITE_URL || "").trim();
+      els.permQrUrlInput.value = savedLocal || configured || window.location.origin;
+    }
     els.adminQrUrl.textContent = customerUrl;
     if (window.QRGen) {
-      els.adminQrBox.innerHTML = window.QRGen.toSvg(customerUrl, 250);
+      els.adminQrBox.innerHTML = window.QRGen.toSvg(customerUrl, 240);
     }
   }
 
@@ -405,6 +426,22 @@
     els.walkinForm.addEventListener("submit", handleWalkinSubmit);
     els.photoUploadForm.addEventListener("submit", handlePhotoUpload);
     els.settingsForm.addEventListener("submit", handleSettingsSave);
+    els.savePermQrBtn.addEventListener("click", () => {
+      const val = (els.permQrUrlInput.value || "").trim().replace(/\/+$/, "");
+      if (!val || !val.startsWith("http")) {
+        showToast("कृपया वैध https:// लिंक टाका.");
+        return;
+      }
+      localStorage.setItem(PERM_QR_KEY, val);
+      renderQrPoster();
+      showToast("कायमस्वरूपी QR लिंक पक्की केली!");
+    });
+    els.downloadQrPngBtn.addEventListener("click", () => {
+      if (window.QRGen) {
+        window.QRGen.downloadPng(getPermanentQrUrl(), "santkrupa-parlour-qr.png", 1000);
+        showToast("कायमस्वरूपी QR इमेज डाउनलोड झाली!");
+      }
+    });
     els.printQrBtn.addEventListener("click", () => window.print());
 
     const session = await Store.getAdminSession();

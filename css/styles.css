@@ -45,6 +45,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
 }
 
 body {
@@ -57,6 +58,8 @@ body {
   color: var(--text);
   line-height: 1.55;
   padding-bottom: 88px;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body.admin-body {
@@ -475,7 +478,8 @@ body.admin-body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 15px;
   padding-bottom: 11px;
   border-bottom: 1px solid var(--cream-soft);
@@ -539,6 +543,7 @@ input[type="text"],
 input[type="tel"],
 input[type="email"],
 input[type="password"],
+input[type="url"],
 input[type="file"],
 select {
   width: 100%;
@@ -755,7 +760,7 @@ select:focus {
 /* Gallery */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 160px), 1fr));
   gap: 12px;
 }
 
@@ -837,7 +842,7 @@ select:focus {
 /* Rates Grid */
 .rates-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
   gap: 10px;
 }
 
@@ -1006,10 +1011,32 @@ select:focus {
 
 .qr-box {
   display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
   padding: 12px;
   background: #fff;
   border: 2px solid var(--black);
   border-radius: 14px;
+}
+
+.qr-box svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qr-modal-actions,
+.poster-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perm-qr-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
 }
 
 .qr-url {
@@ -1230,7 +1257,7 @@ select:focus {
 
 .admin-photo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -1350,11 +1377,15 @@ select:focus {
 }
 
 @media (max-width: 600px) {
+  .card {
+    padding: 15px;
+  }
   .brand h1 {
-    font-size: 1.02rem;
+    font-size: clamp(0.96rem, 4vw, 1.1rem);
   }
   .brand-sub {
-    font-size: 0.67rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
   }
   .service-chips {
     grid-template-columns: 1fr;
@@ -1362,14 +1393,57 @@ select:focus {
   .admin-tabs {
     grid-template-columns: repeat(2, 1fr);
   }
-  .walkin-grid {
+  .walkin-grid,
+  .perm-qr-row {
     grid-template-columns: 1fr;
   }
   .metric-value {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+  }
+  .queue-row {
+    flex-wrap: wrap;
   }
   .aq-actions .btn {
     flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
+  }
+  .header-actions .btn-sm {
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+  .hero-card {
+    padding: 14px;
+  }
+  .metric-box {
+    padding: 10px 6px;
+  }
+  .metric-sub {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .bottom-nav-item {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 2px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metric-highlight {
+    grid-column: 1 / -1;
+    order: -1;
   }
 }
 

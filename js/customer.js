@@ -45,6 +45,7 @@
     closeQrBtn: document.getElementById("closeQrBtn"),
     customerQrBox: document.getElementById("customerQrBox"),
     qrUrlText: document.getElementById("qrUrlText"),
+    downloadCustomerQrBtn: document.getElementById("downloadCustomerQrBtn"),
     copyLinkBtn: document.getElementById("copyLinkBtn"),
     toast: document.getElementById("toast")
   };
@@ -355,11 +356,20 @@
     }
   }
 
+  function getPermanentJoinUrl() {
+    const configured = (cfg.SITE_URL || "").trim().replace(/\/+$/, "");
+    if (configured) {
+      return configured + "/?join=1";
+    }
+    const cleanPath = window.location.pathname.replace(/index\.html$/i, "");
+    return window.location.origin + cleanPath + "?join=1";
+  }
+
   function openQrModal() {
-    const joinUrl = window.location.origin + window.location.pathname + "?join=1";
+    const joinUrl = getPermanentJoinUrl();
     els.qrUrlText.textContent = joinUrl;
     if (window.QRGen) {
-      els.customerQrBox.innerHTML = window.QRGen.toSvg(joinUrl, 210);
+      els.customerQrBox.innerHTML = window.QRGen.toSvg(joinUrl, 220);
     }
     els.qrModal.classList.remove("hidden");
   }
@@ -394,6 +404,12 @@
     els.openQrBtn.addEventListener("click", openQrModal);
     els.closeQrBtn.addEventListener("click", closeQrModal);
     els.qrModalBackdrop.addEventListener("click", closeQrModal);
+    els.downloadCustomerQrBtn.addEventListener("click", () => {
+      if (window.QRGen) {
+        window.QRGen.downloadPng(getPermanentJoinUrl(), "santkrupa-parlour-qr.png", 1000);
+        showToast("कायमस्वरूपी QR इमेज डाउनलोड झाली!");
+      }
+    });
     els.copyLinkBtn.addEventListener("click", async () => {
       const url = els.qrUrlText.textContent;
       try {

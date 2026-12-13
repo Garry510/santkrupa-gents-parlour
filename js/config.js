@@ -12,6 +12,9 @@
 window.PARLOUR_CONFIG = {
   SUPABASE_URL: "https://pqozxlfwnxqdisyjorua.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_e1iaUkkeDDfOq9nfuLysPA_5GHoMrax",
+  // तुमची कायमस्वरूपी Vercel लिंक येथे टाका (उदा. "https://santkrupa-gents-parlour.vercel.app")
+  // म्हणजे QR कोड कधीही बदलणार नाही:
+  SITE_URL: "https://santkrupa-gents-parlour.vercel.app/",
   SHOP_NAME_MR: "संतकृपा जेन्ट्स पार्लर",
   SHOP_NAME_EN: "Santkrupa Gents Parlour",
   STORAGE_BUCKET: "shop-photos",

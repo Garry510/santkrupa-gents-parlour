@@ -178,6 +178,20 @@
 
       <!-- Tab 3: Printable QR Code Poster -->
       <section id="qrTab" class="tab-panel hidden">
+        <div class="card section-block no-print">
+          <div class="section-head">
+            <div>
+              <h2>कायमस्वरूपी QR कोड सेटिंग (Permanent QR)</h2>
+              <p class="section-desc">तुमची कायमस्वरूपी Vercel लिंक येथे सेट करा जेणेकरून प्रिंट केलेला QR कधीही बदलणार नाही.</p>
+            </div>
+          </div>
+          <div class="perm-qr-row">
+            <input id="permQrUrlInput" type="url" placeholder="https://santkrupa-gents-parlour.vercel.app" />
+            <button id="savePermQrBtn" type="button" class="btn btn-gold">💾 लिंक पक्की करा</button>
+          </div>
+          <p class="muted-text" style="margin:8px 0 0;">टीप: <code>js/config.js</code> मधील <code>SITE_URL</code> मध्ये हीच लिंक टाकल्यास सर्व ग्राहकांनाही तीच कायमस्वरूपी लिंक दिसेल.</p>
+        </div>
+
         <div class="card section-block qr-poster-card" id="printablePoster">
           <div class="poster-badge">💈 संतकृपा जेन्ट्स पार्लर 💈</div>
           <h2 class="poster-title">रांगेत थांबण्याची गरज नाही!</h2>
@@ -191,7 +205,10 @@
           </div>
         </div>
         <div class="poster-actions no-print">
-          <button id="printQrBtn" type="button" class="btn btn-primary btn-lg btn-block">
+          <button id="downloadQrPngBtn" type="button" class="btn btn-primary btn-lg btn-block">
+            📥 कायमस्वरूपी QR इमेज डाउनलोड करा (PNG)
+          </button>
+          <button id="printQrBtn" type="button" class="btn btn-outline btn-lg btn-block">
             🖨️ QR पोस्टर प्रिंट / PDF सेव्ह करा
           </button>
         </div>
