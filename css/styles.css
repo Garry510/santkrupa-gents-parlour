@@ -1957,13 +1957,99 @@ select:focus {
   }
 }
 
+/* Compact Right-to-Left Floating Mantra Strip */
+.mantra-strip {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 6px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--black) 0%, var(--black-3) 50%, var(--black) 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 4px 14px rgba(10, 7, 4, 0.22);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.mantra-track {
+  display: flex;
+  width: max-content;
+  animation: mantraScrollRtl 22s linear infinite;
+  will-change: transform;
+}
+
+.mantra-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 44px;
+  padding-right: 44px;
+}
+
+.mantra-group span {
+  white-space: nowrap;
+  font-size: clamp(0.8rem, 2.6vw, 0.9rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  text-shadow: 0 1px 6px rgba(246, 184, 59, 0.28);
+}
+
+@keyframes mantraScrollRtl {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.site-footer {
+  text-align: center;
+  padding: 18px 15px 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.site-footer p {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--cream-card);
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 10px rgba(10, 7, 4, 0.05);
+}
+
+.site-footer strong {
+  color: var(--black);
+  font-weight: 800;
+}
+
+.footer-heart {
+  display: inline-block;
+  animation: heartBeat 1.8s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.18); }
+  45% { transform: scale(1); }
+  65% { transform: scale(1.14); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-logo,
   .pole-stripes,
   .btn-primary::after,
   .my-token-card,
   .reveal-3d,
-  .pulse-dot {
+  .pulse-dot,
+  .mantra-track,
+  .footer-heart {
     animation: none !important;
   }
   .card-3d {
@@ -1978,6 +2064,7 @@ select:focus {
     padding: 0;
   }
   .site-header,
+  .site-footer,
   .demo-banner,
   .admin-stats,
   .admin-tabs,
