@@ -206,16 +206,17 @@
   }
 
   function renderPhotos(photos) {
-    if (!photos || photos.length === 0) {
-      els.adminPhotoGrid.innerHTML = `<p class="muted-text">अजून एकही फोटो अपलोड केलेला नाही.</p>`;
+    const visiblePhotos = Store.getVisibleGalleryPhotos(photos);
+    if (visiblePhotos.length === 0) {
+      els.adminPhotoGrid.innerHTML = `<p class="muted-text">सध्या गॅलरीमध्ये एकही फोटो नाही.</p>`;
       return;
     }
 
-    els.adminPhotoGrid.innerHTML = photos
+    els.adminPhotoGrid.innerHTML = visiblePhotos
       .map(
         (photo) => `
         <div class="admin-photo-card">
-          <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" />
+          <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
           <div class="apc-body">
             <div>
               <strong>${escapeHtml(photo.title)}</strong>
@@ -230,7 +231,7 @@
     els.adminPhotoGrid.querySelectorAll("[data-delete-photo]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.deletePhoto;
-        const photo = photos.find((p) => p.id === id);
+        const photo = visiblePhotos.find((p) => p.id === id);
         if (!photo) return;
         btn.disabled = true;
         try {

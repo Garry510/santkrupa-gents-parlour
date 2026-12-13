@@ -246,20 +246,9 @@
     }
   }
 
-  const SAMPLE_GALLERY_PHOTOS = [
-    { image_url: "images/style-fade-cut.jpg", title: "स्किन फेड व टेक्सचर्ड क्विफ" },
-    { image_url: "images/style-pompadour.jpg", title: "क्लासिक पॉम्पाडॉर हेअर कट" },
-    { image_url: "images/style-undercut.jpg", title: "मॉडर्न क्रॉप अंडरकट" },
-    { image_url: "images/style-royal-beard.jpg", title: "रॉयल बियर्ड व मिशी स्टाईल" },
-    { image_url: "images/style-stubble-beard.jpg", title: "शार्प स्टबल व फेड दाढी" }
-  ];
-
   function renderGallery(photos) {
     renderOwnerPhotos(photos);
-    const uploaded = (photos || []).filter(
-      (p) => p.category !== "मालक - विठ्ठल वासनकर" && p.category !== "मालक - ईश्वर वासनकर"
-    );
-    const galleryItems = [...uploaded, ...SAMPLE_GALLERY_PHOTOS];
+    const galleryItems = Store.getVisibleGalleryPhotos(photos);
 
     els.galleryGrid.innerHTML = galleryItems
       .map(

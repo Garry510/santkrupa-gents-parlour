@@ -319,6 +319,30 @@
 
     async deletePhoto(photo) {
       const sb = getSupabase();
+      if (photo.isSample) {
+        if (!sb) {
+          const state = loadDemoState();
+          state.photos.push({
+            id: "hide-" + Date.now(),
+            title: photo.id,
+            category: "__hidden_sample__",
+            image_url: photo.image_url,
+            storage_path: photo.id,
+            created_at: new Date().toISOString()
+          });
+          saveDemoState(state);
+          return;
+        }
+        const { error } = await sb.from("shop_photos").insert({
+          title: photo.id,
+          category: "__hidden_sample__",
+          image_url: photo.image_url,
+          storage_path: photo.id
+        });
+        if (error) throw error;
+        return;
+      }
+
       if (!sb) {
         const state = loadDemoState();
         state.photos = state.photos.filter((p) => p.id !== photo.id);
@@ -331,6 +355,21 @@
       }
       const { error } = await sb.from("shop_photos").delete().eq("id", photo.id);
       if (error) throw error;
+    },
+
+    getVisibleGalleryPhotos(rawPhotos) {
+      const list = rawPhotos || [];
+      const hiddenIds = new Set(
+        list.filter((p) => p.category === "__hidden_sample__").map((p) => p.storage_path || p.title)
+      );
+      const uploaded = list.filter(
+        (p) =>
+          p.category !== "__hidden_sample__" &&
+          p.category !== "मालक - विठ्ठल वासनकर" &&
+          p.category !== "मालक - ईश्वर वासनकर"
+      );
+      const samples = (cfg.DEFAULT_GALLERY_PHOTOS || []).filter((s) => !hiddenIds.has(s.id));
+      return [...uploaded, ...samples];
     },
 
     async signInAdmin(email, password) {

@@ -18,6 +18,14 @@ window.PARLOUR_CONFIG = {
   SHOP_NAME_MR: "संतकृपा जेन्ट्स पार्लर",
   SHOP_NAME_EN: "Santkrupa Gents Parlour",
   STORAGE_BUCKET: "shop-photos",
+  DEFAULT_GALLERY_PHOTOS: [
+    { id: "sample-fade-cut", image_url: "images/style-fade-cut.jpg", title: "स्किन फेड व टेक्सचर्ड क्विफ", isSample: true },
+    { id: "sample-pompadour", image_url: "images/style-pompadour.jpg", title: "क्लासिक पॉम्पाडॉर हेअर कट", isSample: true },
+    { id: "sample-undercut", image_url: "images/style-undercut.jpg", title: "मॉडर्न क्रॉप अंडरकट", isSample: true },
+    { id: "sample-royal-beard", image_url: "images/style-royal-beard.jpg", title: "रॉयल बियर्ड व मिशी स्टाईल", isSample: true },
+    { id: "sample-stubble-beard", image_url: "images/style-stubble-beard.jpg", title: "शार्प स्टबल व फेड दाढी", isSample: true },
+    { id: "sample-french-beard", image_url: "images/style-french-beard.jpg", title: "फ्रेंच बियर्ड स्टाईल", isSample: true }
+  ],
   SERVICES: [
     { id: "haircut", name: "हेअर कट (Haircut)", price: 100, minutes: 20, icon: "✂️" },
     { id: "shave", name: "दाढी / शेव्हिंग (Shave)", price: 60, minutes: 15, icon: "🪒" },
