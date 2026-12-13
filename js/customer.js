@@ -165,12 +165,11 @@
     if (serving) {
       els.nowServingToken.textContent = formatToken(getTokenNum(serving));
       els.nowServingName.textContent = serving.customer_name;
-    } else if (waitingList[0]) {
-      els.nowServingToken.textContent = formatToken(getTokenNum(waitingList[0]));
-      els.nowServingName.textContent = "पुढील नंबर तयार";
     } else {
-      els.nowServingToken.textContent = "#01";
-      els.nowServingName.textContent = "रांग मोकळी (#01 पासून)";
+      els.nowServingToken.textContent = "00";
+      els.nowServingName.textContent = waitingList[0]
+        ? "खुर्ची मोकळी (पुढील " + formatToken(getTokenNum(waitingList[0])) + ")"
+        : "खुर्ची मोकळी आहे";
     }
 
     const totalWaitMins = entries.reduce((sum, item) => sum + (item.estimated_minutes || 20), 0);

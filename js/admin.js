@@ -179,7 +179,7 @@
     const done = allEntries.filter((e) => e.status === "done");
 
     els.statWaiting.textContent = String(waiting.length);
-    els.statServing.textContent = serving ? formatToken(getTokenNum(serving)) : "--";
+    els.statServing.textContent = serving ? formatToken(getTokenNum(serving)) : "00";
     els.statDone.textContent = String(done.length);
 
     if (active.length === 0) {
