@@ -684,6 +684,7 @@ input[type="tel"],
 input[type="email"],
 input[type="password"],
 input[type="url"],
+input[type="number"],
 input[type="file"],
 select {
   width: 100%;
@@ -1266,13 +1267,14 @@ select:focus {
 }
 
 .admin-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .tab-btn {
+  flex: 1 1 130px;
   min-height: 44px;
   padding: 10px 8px;
   border-radius: 11px;
@@ -1283,6 +1285,43 @@ select:focus {
   font-size: 0.82rem;
   cursor: pointer;
   color: var(--text-muted);
+}
+
+.admin-rates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rate-edit-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 90px 84px auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rate-edit-row input {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+}
+
+.rate-in-icon {
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 600px) {
+  .rate-edit-row {
+    grid-template-columns: 56px 1fr 1fr;
+  }
+  .rate-in-name {
+    grid-column: 2 / -1;
+  }
 }
 
 .tab-btn.active {

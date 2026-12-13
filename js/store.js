@@ -365,11 +365,73 @@
       const uploaded = list.filter(
         (p) =>
           p.category !== "__hidden_sample__" &&
+          p.category !== "__rate_card__" &&
           p.category !== "मालक - विठ्ठल वासनकर" &&
           p.category !== "मालक - ईश्वर वासनकर"
       );
       const samples = (cfg.DEFAULT_GALLERY_PHOTOS || []).filter((s) => !hiddenIds.has(s.id));
       return [...uploaded, ...samples];
+    },
+
+    getServices(rawPhotos) {
+      const list = rawPhotos || [];
+      const rateRow = list.find((p) => p.category === "__rate_card__");
+      if (rateRow && rateRow.image_url) {
+        try {
+          const parsed = JSON.parse(rateRow.image_url);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        } catch {}
+      }
+      return (cfg.SERVICES || []).map((s) => ({ ...s }));
+    },
+
+    async saveServices(services) {
+      const clean = (services || [])
+        .map((s, idx) => ({
+          id: s.id || "srv-" + (idx + 1),
+          name: String(s.name || "").trim(),
+          price: Math.max(0, Number(s.price) || 0),
+          minutes: Math.max(5, Number(s.minutes) || 15),
+          icon: String(s.icon || "💈").trim() || "💈"
+        }))
+        .filter((s) => s.name.length > 0);
+
+      if (clean.length === 0) {
+        throw new Error("किमान एक सेवा आवश्यक आहे.");
+      }
+
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        state.photos = state.photos.filter((p) => p.category !== "__rate_card__");
+        state.photos.push({
+          id: "rate-" + Date.now(),
+          title: "rate_card_v1",
+          category: "__rate_card__",
+          image_url: JSON.stringify(clean),
+          storage_path: "rate_card",
+          created_at: new Date().toISOString()
+        });
+        saveDemoState(state);
+        return clean;
+      }
+
+      const { error: delErr } = await sb
+        .from("shop_photos")
+        .delete()
+        .eq("category", "__rate_card__");
+      if (delErr) throw delErr;
+
+      const { error: insErr } = await sb.from("shop_photos").insert({
+        title: "rate_card_v1",
+        category: "__rate_card__",
+        image_url: JSON.stringify(clean),
+        storage_path: "rate_card"
+      });
+      if (insErr) throw insErr;
+      return clean;
     },
 
     async signInAdmin(email, password) {

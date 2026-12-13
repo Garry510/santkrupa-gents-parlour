@@ -32,6 +32,10 @@
     photoFile: document.getElementById("photoFile"),
     uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
     adminPhotoGrid: document.getElementById("adminPhotoGrid"),
+    ratesForm: document.getElementById("ratesForm"),
+    adminRatesList: document.getElementById("adminRatesList"),
+    addRateRowBtn: document.getElementById("addRateRowBtn"),
+    saveRatesBtn: document.getElementById("saveRatesBtn"),
     adminQrBox: document.getElementById("adminQrBox"),
     adminQrUrl: document.getElementById("adminQrUrl"),
     permQrUrlInput: document.getElementById("permQrUrlInput"),
@@ -48,6 +52,7 @@
   };
 
   let currentSettings = null;
+  let currentServices = (cfg.SERVICES || []).map((s) => ({ ...s }));
   let unsubscribeRealtime = null;
 
   function formatToken(num) {
@@ -72,10 +77,39 @@
     }, 3000);
   }
 
-  function populateWalkinServices() {
-    els.walkinService.innerHTML = cfg.SERVICES.map(
-      (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (₹${s.price})</option>`
-    ).join("");
+  function populateWalkinServices(servicesList) {
+    const list = servicesList && servicesList.length ? servicesList : cfg.SERVICES;
+    els.walkinService.innerHTML = list
+      .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (₹${Number(s.price) || 0})</option>`)
+      .join("");
+  }
+
+  function renderRatesEditor(services) {
+    currentServices = services.map((s) => ({ ...s }));
+    els.adminRatesList.innerHTML = currentServices
+      .map(
+        (srv, idx) => `
+        <div class="rate-edit-row" data-rate-idx="${idx}">
+          <input class="rate-in-icon" type="text" value="${escapeHtml(srv.icon || "💈")}" maxlength="4" aria-label="आयकॉन" />
+          <input class="rate-in-name" type="text" value="${escapeHtml(srv.name)}" placeholder="सेवेचे नाव" required />
+          <input class="rate-in-price" type="number" min="0" value="${Number(srv.price) || 0}" placeholder="दर ₹" required />
+          <input class="rate-in-mins" type="number" min="5" value="${Number(srv.minutes) || 15}" placeholder="मिनिटे" required />
+          <button class="btn btn-danger-outline btn-sm" data-remove-rate="${idx}" type="button" title="हटवा">🗑️</button>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function collectRatesFromEditor() {
+    const rows = els.adminRatesList.querySelectorAll(".rate-edit-row");
+    return Array.from(rows).map((row, idx) => ({
+      id: (currentServices[idx] && currentServices[idx].id) || "srv-" + Date.now() + "-" + idx,
+      icon: row.querySelector(".rate-in-icon").value.trim() || "💈",
+      name: row.querySelector(".rate-in-name").value.trim(),
+      price: Number(row.querySelector(".rate-in-price").value) || 0,
+      minutes: Number(row.querySelector(".rate-in-mins").value) || 15
+    }));
   }
 
   function setupTabs() {
@@ -253,9 +287,12 @@
         Store.getTodayQueue(true),
         Store.getPhotos()
       ]);
+      const loadedServices = Store.getServices(photos);
       renderSettings(settings);
       renderQueue(queue);
       renderPhotos(photos);
+      renderRatesEditor(loadedServices);
+      populateWalkinServices(loadedServices);
     } catch (err) {
       console.error("Admin refresh failed:", err);
       showToast("डेटा लोड करताना त्रुटी आली.");
@@ -348,7 +385,7 @@
       showToast("कृपया किमान २ अक्षरी नाव टाका.");
       return;
     }
-    const srv = cfg.SERVICES.find((s) => s.id === els.walkinService.value) || cfg.SERVICES[0];
+    const srv = currentServices.find((s) => s.id === els.walkinService.value) || currentServices[0] || cfg.SERVICES[0];
     try {
       const created = await Store.joinQueue({
         customerName: name,
@@ -398,6 +435,28 @@
     }
   }
 
+  async function handleSaveRates(e) {
+    e.preventDefault();
+    const collected = collectRatesFromEditor().filter((s) => s.name.length > 0);
+    if (collected.length === 0) {
+      showToast("कृपया किमान एक सेवा भरा.");
+      return;
+    }
+    els.saveRatesBtn.disabled = true;
+    els.saveRatesBtn.textContent = "सेव्ह होत आहे...";
+    try {
+      const saved = await Store.saveServices(collected);
+      renderRatesEditor(saved);
+      populateWalkinServices(saved);
+      showToast("सेवा व दरपत्रक सेव्ह झाले!");
+    } catch (err) {
+      showToast("सेव्ह करताना त्रुटी: " + err.message);
+    } finally {
+      els.saveRatesBtn.disabled = false;
+      els.saveRatesBtn.textContent = "💾 सेवा व दरपत्रक सेव्ह करा";
+    }
+  }
+
   async function handleSettingsSave(e) {
     e.preventDefault();
     try {
@@ -435,6 +494,26 @@
     els.toggleOpenBtn.addEventListener("click", handleToggleShop);
     els.walkinForm.addEventListener("submit", handleWalkinSubmit);
     els.photoUploadForm.addEventListener("submit", handlePhotoUpload);
+    els.addRateRowBtn.addEventListener("click", () => {
+      const latest = collectRatesFromEditor();
+      latest.push({ id: "srv-" + Date.now(), icon: "✂️", name: "", price: 100, minutes: 20 });
+      renderRatesEditor(latest);
+      const inputs = els.adminRatesList.querySelectorAll(".rate-in-name");
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+    els.adminRatesList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-rate]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.removeRate);
+      const latest = collectRatesFromEditor();
+      if (latest.length <= 1) {
+        showToast("किमान एक सेवा ठेवणे आवश्यक आहे.");
+        return;
+      }
+      latest.splice(idx, 1);
+      renderRatesEditor(latest);
+    });
+    els.ratesForm.addEventListener("submit", handleSaveRates);
     els.settingsForm.addEventListener("submit", handleSettingsSave);
     els.savePermQrBtn.addEventListener("click", () => {
       const val = (els.permQrUrlInput.value || "").trim().replace(/\/+$/, "");

@@ -104,6 +104,7 @@
       <div class="admin-tabs" role="tablist">
         <button class="tab-btn active" data-tab="queueTab" type="button">✂️ रांग व्यवस्थापन</button>
         <button class="tab-btn" data-tab="photosTab" type="button">📸 फोटो अपलोड</button>
+        <button class="tab-btn" data-tab="ratesTab" type="button">💈 दरपत्रक</button>
         <button class="tab-btn" data-tab="qrTab" type="button">📱 QR पोस्टर</button>
         <button class="tab-btn" data-tab="settingsTab" type="button">⚙️ दुकान सेटिंग</button>
       </div>
@@ -188,7 +189,26 @@
         </div>
       </section>
 
-      <!-- Tab 3: Printable QR Code Poster -->
+      <!-- Tab 3: Rate Card Editor (सेवा व दरपत्रक अपडेट) -->
+      <section id="ratesTab" class="tab-panel hidden">
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>सेवा व दरपत्रक अपडेट (Rate Card)</h2>
+              <p class="section-desc">येथील दर बदलून सेव्ह करताच ग्राहक पेजवर नवीन दर लगेच दिसतील.</p>
+            </div>
+            <button id="addRateRowBtn" type="button" class="btn btn-gold btn-sm">+ नवीन सेवा</button>
+          </div>
+          <form id="ratesForm" class="queue-form">
+            <div id="adminRatesList" class="admin-rates-list"></div>
+            <button id="saveRatesBtn" type="submit" class="btn btn-primary btn-block">
+              💾 सेवा व दरपत्रक सेव्ह करा
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 4: Printable QR Code Poster -->
       <section id="qrTab" class="tab-panel hidden">
         <div class="card section-block no-print">
           <div class="section-head">

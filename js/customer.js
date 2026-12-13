@@ -106,21 +106,24 @@
     );
   }
 
-  function renderRates() {
-    els.ratesGrid.innerHTML = cfg.SERVICES.map(
-      (srv) => `
+  function renderRates(servicesList) {
+    const services = servicesList && servicesList.length ? servicesList : cfg.SERVICES;
+    els.ratesGrid.innerHTML = services
+      .map(
+        (srv) => `
       <div class="rate-item">
         <div class="rate-left">
-          <span class="rate-icon">${srv.icon}</span>
+          <span class="rate-icon">${escapeHtml(srv.icon || "💈")}</span>
           <div>
             <h4>${escapeHtml(srv.name)}</h4>
-            <span class="rate-time">अंदाजे वेळ: ${srv.minutes} मिनिटे</span>
+            <span class="rate-time">अंदाजे वेळ: ${Number(srv.minutes) || 20} मिनिटे</span>
           </div>
         </div>
-        <span class="rate-price">₹${srv.price}</span>
+        <span class="rate-price">₹${Number(srv.price) || 0}</span>
       </div>
     `
-    ).join("");
+      )
+      .join("");
   }
 
   function renderSettings(settings) {
@@ -274,6 +277,7 @@
       renderSettings(settings);
       renderQueue(queue);
       renderGallery(photos);
+      renderRates(Store.getServices(photos));
     } catch (err) {
       console.error("Failed to refresh data:", err);
     }
