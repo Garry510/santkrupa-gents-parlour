@@ -10,6 +10,13 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/jpeg" href="Gents-Parlour-Logo.jpg" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <script>
+    window.__bipEvent = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__bipEvent = e;
+    });
+  </script>
   <title>संतकृपा जेन्ट्स पार्लर | ऑनलाईन रांग व टोकन</title>
   <meta name="description" content="संतकृपा जेन्ट्स पार्लरमध्ये QR कोड स्कॅन करून घरबसल्या रांगेत नंबर लावा आणि थेट प्रतीक्षा यादी पहा." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

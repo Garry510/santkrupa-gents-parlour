@@ -2,8 +2,19 @@
  * PWA Install Helper + Web Notifications + Audio Chime for Santkrupa Gents Parlour
  */
 (function (global) {
-  let deferredPrompt = null;
+  let deferredPrompt = global.__bipEvent || null;
   let audioCtx = null;
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  global.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    global.__bipEvent = e;
+    global.dispatchEvent(new CustomEvent("parlour-install-ready"));
+  });
 
   function unlockAudio() {
     try {
@@ -102,14 +113,13 @@
   }
 
   function init({ installBtn, iosHint, notifyBtn, onNotifyEnabled, onInstallFallback }) {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-
     // Unlock audio cleanly on first tap anywhere
     document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
 
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if (global.__bipEvent && !deferredPrompt) {
+      deferredPrompt = global.__bipEvent;
+    }
 
     // Android / Desktop PWA Install Prompt + Fallback Guide
     if (installBtn) {
@@ -119,22 +129,25 @@
         installBtn.classList.remove("hidden");
       }
 
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
+      global.addEventListener("parlour-install-ready", () => {
         if (!isStandalone()) {
           installBtn.classList.remove("hidden");
         }
       });
 
       installBtn.addEventListener("click", async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            installBtn.classList.add("hidden");
+        const promptEvt = deferredPrompt || global.__bipEvent;
+        if (promptEvt) {
+          try {
+            await promptEvt.prompt();
+            const choice = await promptEvt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              installBtn.classList.add("hidden");
+            }
+          } finally {
+            deferredPrompt = null;
+            global.__bipEvent = null;
           }
-          deferredPrompt = null;
         } else if (onInstallFallback) {
           onInstallFallback(isIos);
         }
@@ -143,6 +156,7 @@
       window.addEventListener("appinstalled", () => {
         installBtn.classList.add("hidden");
         deferredPrompt = null;
+        global.__bipEvent = null;
       });
     }
 

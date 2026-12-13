@@ -10,6 +10,13 @@
   <link rel="manifest" href="/manifest-admin.webmanifest" />
   <link rel="icon" type="image/jpeg" href="Gents-Parlour-Logo.jpg" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <script>
+    window.__bipEvent = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__bipEvent = e;
+    });
+  </script>
   <title>मालक अ‍ॅडमिन पॅनेल | संतकृपा जेन्ट्स पार्लर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
