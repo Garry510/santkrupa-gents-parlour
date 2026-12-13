@@ -216,14 +216,11 @@
     els.statDone.textContent = String(done.length);
 
     if (els.callNextBtn) {
-      if (serving && waiting[0]) {
-        els.callNextBtn.textContent = `⏭️ पूर्ण करून पुढचा (${formatToken(getTokenNum(waiting[0]))} ${waiting[0].customer_name}) बोलवा`;
+      if (waiting[0]) {
+        els.callNextBtn.textContent = `✂️ पुढचा ग्राहक खुर्चीवर बोलवा (${formatToken(getTokenNum(waiting[0]))} ${waiting[0].customer_name})`;
         els.callNextBtn.classList.remove("hidden");
       } else if (serving) {
-        els.callNextBtn.textContent = `✅ खुर्चीवरील सेवा पूर्ण करा (${formatToken(getTokenNum(serving))})`;
-        els.callNextBtn.classList.remove("hidden");
-      } else if (waiting[0]) {
-        els.callNextBtn.textContent = `✂️ पुढचा ग्राहक खुर्चीवर बोलवा (${formatToken(getTokenNum(waiting[0]))} ${waiting[0].customer_name})`;
+        els.callNextBtn.textContent = `✂️ खुर्ची मोकळी करा (${formatToken(getTokenNum(serving))})`;
         els.callNextBtn.classList.remove("hidden");
       } else {
         els.callNextBtn.classList.add("hidden");
@@ -262,7 +259,7 @@
                 ${
                   !isServing
                     ? `<button class="btn btn-gold btn-sm" data-action="serving" data-id="${escapeHtml(item.id)}" type="button">✂️ खुर्चीवर बोलवा</button>`
-                    : `<button class="btn btn-success btn-sm" data-action="done" data-id="${escapeHtml(item.id)}" type="button">✅ पूर्ण झाले (Done)</button>`
+                    : ""
                 }
                 <button class="btn btn-danger-outline btn-sm" data-action="cancelled" data-id="${escapeHtml(item.id)}" type="button">✕ रद्द करा</button>
               </div>
@@ -411,6 +408,13 @@
 
     btn.disabled = true;
     try {
+      if (action === "serving") {
+        // Automatically complete whoever is currently on the chair before calling the next customer
+        const currentServing = currentActiveQueue.filter((q) => q.status === "serving" && q.id !== id);
+        for (const s of currentServing) {
+          await Store.updateQueueStatus(s.id, "done");
+        }
+      }
       await Store.updateQueueStatus(id, action);
       const msgs = {
         serving: "ग्राहकाला खुर्चीवर बोलावले!",
