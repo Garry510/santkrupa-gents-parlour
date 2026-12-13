@@ -65,7 +65,7 @@ body {
 }
 
 body.admin-body {
-  padding-bottom: 40px;
+  padding-bottom: 88px;
 }
 
 .hidden {
@@ -1848,9 +1848,29 @@ select:focus {
   text-align: center;
 }
 
+.admin-bottom-nav-btn {
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 0.66rem;
+  line-height: 1.15;
+}
+
+@media (max-width: 899px) {
+  .admin-tabs {
+    display: none;
+  }
+}
+
 /* Responsive Breakpoints */
 @media (min-width: 900px) {
-  body {
+  body,
+  body.admin-body {
     padding-bottom: 40px;
   }
   .bottom-nav {

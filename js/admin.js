@@ -126,17 +126,20 @@
   }
 
   function setupTabs() {
-    const buttons = document.querySelectorAll(".tab-btn");
+    const buttons = document.querySelectorAll(".tab-btn, .admin-bottom-nav-btn");
     const panels = document.querySelectorAll(".tab-panel");
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetId = btn.dataset.tab;
-        buttons.forEach((b) => b.classList.toggle("active", b === btn));
+        buttons.forEach((b) => b.classList.toggle("active", b.dataset.tab === targetId));
         panels.forEach((p) => {
           const isMatch = p.id === targetId;
           p.classList.toggle("active", isMatch);
           p.classList.toggle("hidden", !isMatch);
         });
+        if (btn.classList.contains("admin-bottom-nav-btn")) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
     });
   }
