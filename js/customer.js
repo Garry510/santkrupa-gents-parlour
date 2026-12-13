@@ -34,6 +34,10 @@
     refreshQueueBtn: document.getElementById("refreshQueueBtn"),
     galleryGrid: document.getElementById("galleryGrid"),
     ratesGrid: document.getElementById("ratesGrid"),
+    ownerVitthalPhoto: document.getElementById("ownerVitthalPhoto"),
+    ownerIshwarPhoto: document.getElementById("ownerIshwarPhoto"),
+    menuToggleBtn: document.getElementById("menuToggleBtn"),
+    mobileMenuDrawer: document.getElementById("mobileMenuDrawer"),
     contactShopName: document.getElementById("contactShopName"),
     shopAddressText: document.getElementById("shopAddressText"),
     footerHoursText: document.getElementById("footerHoursText"),
@@ -229,8 +233,26 @@
       .join("");
   }
 
+  function renderOwnerPhotos(photos) {
+    const list = photos || [];
+    const vitthal = list.find((p) => p.category === "मालक - विठ्ठल वासनकर");
+    const ishwar = list.find((p) => p.category === "मालक - ईश्वर वासनकर");
+
+    if (vitthal && els.ownerVitthalPhoto) {
+      els.ownerVitthalPhoto.innerHTML = `<img src="${escapeHtml(vitthal.image_url)}" alt="Vitthal Wasankar" class="owner-photo-img" loading="lazy" />`;
+    }
+    if (ishwar && els.ownerIshwarPhoto) {
+      els.ownerIshwarPhoto.innerHTML = `<img src="${escapeHtml(ishwar.image_url)}" alt="Ishwar Wasankar" class="owner-photo-img" loading="lazy" />`;
+    }
+  }
+
   function renderGallery(photos) {
-    if (!photos || photos.length === 0) {
+    renderOwnerPhotos(photos);
+    const galleryOnly = (photos || []).filter(
+      (p) => p.category !== "मालक - विठ्ठल वासनकर" && p.category !== "मालक - ईश्वर वासनकर"
+    );
+
+    if (galleryOnly.length === 0) {
       els.galleryGrid.innerHTML = `
         <div class="gallery-placeholder">
           <div class="gp-card">
@@ -245,7 +267,7 @@
       return;
     }
 
-    els.galleryGrid.innerHTML = photos
+    els.galleryGrid.innerHTML = galleryOnly
       .map(
         (photo) => `
         <figure class="gallery-item">
@@ -377,6 +399,21 @@
     els.openQrBtn.addEventListener("click", openQrModal);
     els.closeQrBtn.addEventListener("click", closeQrModal);
     els.qrModalBackdrop.addEventListener("click", closeQrModal);
+    if (els.menuToggleBtn && els.mobileMenuDrawer) {
+      els.menuToggleBtn.addEventListener("click", () => {
+        const isOpen = !els.mobileMenuDrawer.classList.contains("hidden");
+        els.mobileMenuDrawer.classList.toggle("hidden", isOpen);
+        els.menuToggleBtn.setAttribute("aria-expanded", String(!isOpen));
+        els.menuToggleBtn.textContent = isOpen ? "☰" : "✕";
+      });
+      els.mobileMenuDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          els.mobileMenuDrawer.classList.add("hidden");
+          els.menuToggleBtn.setAttribute("aria-expanded", "false");
+          els.menuToggleBtn.textContent = "☰";
+        });
+      });
+    }
     els.downloadCustomerQrBtn.addEventListener("click", () => {
       if (window.QRGen) {
         window.QRGen.downloadPng(getPermanentJoinUrl(), "santkrupa-parlour-qr.png", 1000);

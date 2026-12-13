@@ -60,7 +60,7 @@
     document.querySelectorAll(".metric-box, .stat-card").forEach((el) => {
       attachTilt(el, 6);
     });
-    document.querySelectorAll(".gallery-item, .rate-item, .service-chip").forEach((el) => {
+    document.querySelectorAll(".gallery-item, .rate-item, .service-chip, .owner-card").forEach((el) => {
       attachTilt(el, 5);
     });
   }

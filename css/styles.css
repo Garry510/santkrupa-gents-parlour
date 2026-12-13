@@ -225,6 +225,98 @@ body.admin-body {
   flex-shrink: 0;
 }
 
+/* Desktop & Mobile Top Navbar Menu */
+.top-nav {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.top-nav-link {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.top-nav-link:hover {
+  color: var(--gold-bright);
+  background: rgba(246, 184, 59, 0.12);
+  border-color: rgba(246, 184, 59, 0.35);
+}
+
+.menu-toggle-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(246, 184, 59, 0.14);
+  border: 1px solid rgba(246, 184, 59, 0.5);
+  color: var(--gold-bright);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mobile-menu-drawer {
+  background: var(--black-2);
+  border-top: 1px solid rgba(246, 184, 59, 0.25);
+  padding: 10px 0 14px;
+}
+
+.mobile-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  text-decoration: none;
+  color: var(--cream-card);
+  background: rgba(255, 253, 249, 0.05);
+  border: 1px solid rgba(255, 253, 249, 0.08);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.mobile-menu-link:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.mobile-menu-admin {
+  background: rgba(246, 184, 59, 0.14);
+  border-color: rgba(246, 184, 59, 0.45);
+  color: var(--gold-bright);
+}
+
+@media (min-width: 820px) {
+  .top-nav {
+    display: flex;
+  }
+  .menu-toggle-btn,
+  .mobile-menu-drawer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .hide-xs {
+    display: none;
+  }
+}
+
 /* Main Content */
 .main-content {
   padding-top: 18px;
@@ -1719,6 +1811,95 @@ select:focus {
 .service-chip:hover {
   border-color: var(--gold);
   box-shadow: 0 8px 18px rgba(14, 13, 11, 0.1);
+}
+
+/* Owners Section (Vitthal Wasankar & Ishwar Wasankar) */
+.owners-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.owner-card {
+  background: linear-gradient(155deg, var(--black) 0%, var(--black-3) 100%);
+  color: var(--cream-card);
+  border: 1.5px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-dark);
+}
+
+.owner-avatar-wrap {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--gold-bright);
+  background: var(--black-2);
+  flex-shrink: 0;
+  box-shadow: 0 0 18px rgba(246, 184, 59, 0.25);
+}
+
+.owner-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.owner-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top, rgba(246, 184, 59, 0.28), var(--black));
+}
+
+.owner-initials {
+  font-family: "Cinzel", "Plus Jakarta Sans", serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+}
+
+.owner-info {
+  min-width: 0;
+}
+
+.owner-role {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  background: rgba(246, 184, 59, 0.12);
+  border: 1px solid rgba(246, 184, 59, 0.35);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.owner-info h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--cream-card);
+}
+
+.owner-name-mr {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .owners-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

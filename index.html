@@ -49,13 +49,37 @@
           <p class="brand-sub">LOOK GOOD • FEEL GREAT</p>
         </div>
       </div>
+
+      <nav class="top-nav" aria-label="मुख्य मेनू">
+        <a href="#joinSection" class="top-nav-link">नंबर लावा</a>
+        <a href="#queueSection" class="top-nav-link">रांग पहा</a>
+        <a href="#gallerySection" class="top-nav-link">गॅलरी</a>
+        <a href="#ratesSection" class="top-nav-link">दरपत्रक</a>
+        <a href="#ownersSection" class="top-nav-link">आमचे मालक</a>
+      </nav>
+
       <div class="header-actions">
         <button id="openQrBtn" class="btn btn-outline-gold btn-sm" type="button" aria-label="QR कोड पहा">
-          <span>📱 QR कोड</span>
+          <span>📱 QR</span>
         </button>
-        <a href="admin.html" class="btn btn-ghost-light btn-sm" title="मालक लॉगिन">
+        <a href="admin.html" class="btn btn-ghost-light btn-sm hide-xs" title="मालक लॉगिन">
           <span>🔐 मालक</span>
         </a>
+        <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-expanded="false" aria-controls="mobileMenuDrawer" aria-label="मेनू उघडा">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navbar Menu -->
+    <div id="mobileMenuDrawer" class="mobile-menu-drawer hidden" aria-label="मोबाईल नेव्हिगेशन">
+      <div class="container mobile-menu-list">
+        <a href="#joinSection" class="mobile-menu-link">🎫 रांगेत नंबर लावा</a>
+        <a href="#queueSection" class="mobile-menu-link">👥 थेट रांग पहा</a>
+        <a href="#gallerySection" class="mobile-menu-link">📸 दुकान व हेअर स्टाईल गॅलरी</a>
+        <a href="#ratesSection" class="mobile-menu-link">💈 सेवा व दरपत्रक</a>
+        <a href="#ownersSection" class="mobile-menu-link">👑 आमचे मालक (Owners)</a>
+        <a href="admin.html" class="mobile-menu-link mobile-menu-admin">🔐 मालक लॉगिन (Admin)</a>
       </div>
     </div>
   </header>
@@ -218,6 +242,45 @@
       </div>
       <div id="ratesGrid" class="rates-grid">
         <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Owners Section (Vitthal Wasankar & Ishwar Wasankar) -->
+    <section id="ownersSection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>आमचे मालक व हेअर स्टायलिस्ट</h2>
+          <p class="section-desc">अनुभवी कारागीर, विश्वासू सेवा — संतकृपा जेन्ट्स पार्लर.</p>
+        </div>
+        <span class="step-pill">संस्थापक</span>
+      </div>
+
+      <div class="owners-grid">
+        <article class="owner-card">
+          <div id="ownerVitthalPhoto" class="owner-avatar-wrap">
+            <div class="owner-avatar-fallback" aria-hidden="true">
+              <span class="owner-initials">VW</span>
+            </div>
+          </div>
+          <div class="owner-info">
+            <span class="owner-role">संस्थापक व मास्टर बार्बर</span>
+            <h3>Vitthal Wasankar</h3>
+            <p class="owner-name-mr">विठ्ठल वासनकर</p>
+          </div>
+        </article>
+
+        <article class="owner-card">
+          <div id="ownerIshwarPhoto" class="owner-avatar-wrap">
+            <div class="owner-avatar-fallback" aria-hidden="true">
+              <span class="owner-initials">IW</span>
+            </div>
+          </div>
+          <div class="owner-info">
+            <span class="owner-role">संस्थापक व मास्टर बार्बर</span>
+            <h3>Ishwar Wasankar</h3>
+            <p class="owner-name-mr">ईश्वर वासनकर</p>
+          </div>
+        </article>
       </div>
     </section>
 
