@@ -8,7 +8,23 @@
   <meta name="description" content="संतकृपा जेन्ट्स पार्लरमध्ये QR कोड स्कॅन करून घरबसल्या रांगेत नंबर लावा आणि थेट प्रतीक्षा यादी पहा." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            onyx: "#0E0D0B",
+            gold: "#C99738",
+            "gold-bright": "#EAB949",
+            cream: "#F6EFE2"
+          }
+        }
+      }
+    };
+  </script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -43,6 +59,18 @@
   <main class="container main-content">
     <!-- Hero Status Card -->
     <section class="hero-card" aria-label="दुकानाची सद्यस्थिती">
+      <div class="hero-spotlight" aria-hidden="true"></div>
+      <div class="hero-intro-row">
+        <div class="barber-pole-3d" aria-hidden="true">
+          <span class="pole-cap pole-cap-top"></span>
+          <span class="pole-cylinder"><span class="pole-stripes"></span><span class="pole-gloss"></span></span>
+          <span class="pole-cap pole-cap-bot"></span>
+        </div>
+        <div class="hero-intro-copy">
+          <div class="hero-kicker">ROYAL GROOMING • ESTD.</div>
+          <p class="hero-tagline">प्रीमियम हेअर कट • शेव्हिंग • स्टायलिंग</p>
+        </div>
+      </div>
       <div class="hero-top">
         <span id="shopStatusBadge" class="status-pill status-open">
           <span class="pulse-dot"></span>
@@ -263,5 +291,6 @@
   <script src="js/qr.js"></script>
   <script src="js/store.js"></script>
   <script src="js/customer.js"></script>
+  <script src="js/effects3d.js"></script>
 </body>
 </html>

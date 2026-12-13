@@ -7,7 +7,23 @@
   <title>मालक अ‍ॅडमिन पॅनेल | संतकृपा जेन्ट्स पार्लर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          colors: {
+            onyx: "#0E0D0B",
+            gold: "#C99738",
+            "gold-bright": "#EAB949",
+            cream: "#F6EFE2"
+          }
+        }
+      }
+    };
+  </script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="admin-body">
@@ -258,5 +274,6 @@
   <script src="js/qr.js"></script>
   <script src="js/store.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/effects3d.js"></script>
 </body>
 </html>

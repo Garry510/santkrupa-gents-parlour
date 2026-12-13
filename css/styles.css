@@ -1447,6 +1447,247 @@ select:focus {
   }
 }
 
+/* ==========================================================================
+   3D Barber Pole, Perspective Card Tilt, Metallic Gold Sheen & Motion
+   ========================================================================== */
+.brand-logo {
+  animation: emblemFloat3d 5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+@keyframes emblemFloat3d {
+  0%, 100% {
+    transform: perspective(500px) rotateY(0deg) rotateX(0deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(500px) rotateY(14deg) rotateX(6deg) translateY(-2px);
+  }
+}
+
+/* 3D Rotating Barber Pole inside Hero */
+.hero-intro-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(234, 185, 73, 0.22);
+}
+
+.barber-pole-3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(234, 185, 73, 0.28));
+}
+
+.pole-cap {
+  width: 24px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7d5918, #f7d57b 45%, #a87b26);
+  border: 1px solid rgba(255, 253, 248, 0.35);
+}
+
+.pole-cylinder {
+  position: relative;
+  width: 18px;
+  height: 36px;
+  overflow: hidden;
+  background: var(--black);
+  border-left: 1px solid rgba(234, 185, 73, 0.5);
+  border-right: 1px solid rgba(234, 185, 73, 0.5);
+}
+
+.pole-stripes {
+  position: absolute;
+  inset: -40px 0 0 0;
+  background: repeating-linear-gradient(
+    -35deg,
+    var(--gold-bright) 0px,
+    var(--gold-bright) 6px,
+    var(--black) 6px,
+    var(--black) 11px,
+    var(--cream-card) 11px,
+    var(--cream-card) 16px,
+    var(--black) 16px,
+    var(--black) 21px
+  );
+  animation: barberSpin 1.8s linear infinite;
+}
+
+.pole-gloss {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(255, 255, 255, 0.38) 32%,
+    rgba(255, 255, 255, 0.05) 58%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+@keyframes barberSpin {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(27px); }
+}
+
+.hero-intro-copy {
+  min-width: 0;
+}
+
+.hero-kicker {
+  font-family: "Cinzel", "Plus Jakarta Sans", serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold-bright);
+}
+
+.hero-tagline {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cream-card);
+}
+
+/* 3D Interactive Tilt & Golden Specular Spotlight */
+.card-3d {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 260px at var(--mx, 50%) var(--my, 50%),
+    rgba(234, 185, 73, 0.18),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-top,
+.hero-metrics {
+  position: relative;
+  z-index: 2;
+}
+
+.metric-box {
+  transform: translateZ(10px);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.metric-highlight {
+  box-shadow: 0 8px 22px rgba(234, 185, 73, 0.18);
+}
+
+/* Metallic Gold Sheen Sweep on Primary CTA & VIP Token */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  transform: rotate(22deg);
+  animation: goldSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes goldSweep {
+  0%, 60% { left: -75%; }
+  100% { left: 135%; }
+}
+
+.my-token-card {
+  animation: tokenFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tokenFlipIn {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-16deg) translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.my-token-num {
+  transform: translateZ(14px);
+}
+
+/* Staggered 3D Entrance for Queue, Gallery & Services */
+.reveal-3d {
+  animation: revealCard3d 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes revealCard3d {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) rotateX(8deg) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(800px) rotateX(0deg) translateY(0);
+  }
+}
+
+.gallery-item img {
+  transition: transform 0.35s ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.06);
+}
+
+.service-chip:hover {
+  border-color: var(--gold);
+  box-shadow: 0 8px 18px rgba(14, 13, 11, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo,
+  .pole-stripes,
+  .btn-primary::after,
+  .my-token-card,
+  .reveal-3d,
+  .pulse-dot {
+    animation: none !important;
+  }
+  .card-3d {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 @media print {
   body {
     background: #fff;
