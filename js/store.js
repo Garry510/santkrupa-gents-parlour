@@ -270,31 +270,34 @@
     },
 
     async uploadPhoto(file, title, category) {
+      const optimized = await compressImage(file, { maxDim: 1200, quality: 0.86 });
       const sb = getSupabase();
       if (!sb) {
-        // Store compressed preview DataURL in localStorage for demo mode
-        const dataUrl = await compressImageToDataUrl(file, 900, 0.78);
+        const dataUrl = await blobToDataUrl(optimized.blob);
         const state = loadDemoState();
         const photo = {
           id: "photo-" + Date.now(),
           title: title.trim() || "आमचे दुकान",
-          category: category || "हेअर स्टाईल",
+          category: category || "गॅलरी",
           image_url: dataUrl,
           storage_path: "demo/" + file.name,
           created_at: new Date().toISOString()
         };
         state.photos.push(photo);
         saveDemoState(state);
-        return photo;
+        return { photo, stats: optimized };
       }
 
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const filePath = `gallery/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+      const filePath = `gallery/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${optimized.ext}`;
       const bucket = cfg.STORAGE_BUCKET || "shop-photos";
 
       const { error: uploadErr } = await sb.storage
         .from(bucket)
-        .upload(filePath, file, { cacheControl: "3600", upsert: false });
+        .upload(filePath, optimized.blob, {
+          contentType: optimized.mime,
+          cacheControl: "31536000",
+          upsert: false
+        });
       if (uploadErr) throw uploadErr;
 
       const { data: urlData } = sb.storage.from(bucket).getPublicUrl(filePath);
@@ -304,14 +307,14 @@
         .from("shop_photos")
         .insert({
           title: title.trim() || "आमचे दुकान",
-          category: category || "हेअर स्टाईल",
+          category: category || "गॅलरी",
           image_url: publicUrl,
           storage_path: filePath
         })
         .select()
         .single();
       if (dbErr) throw dbErr;
-      return data;
+      return { photo: data, stats: optimized };
     },
 
     async deletePhoto(photo) {
@@ -413,26 +416,93 @@
     }
   };
 
-  function compressImageToDataUrl(file, maxWidth, quality) {
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), mime, quality);
+    });
+  }
+
+  function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = reject;
-        img.src = reader.result;
-      };
+      reader.onload = () => resolve(reader.result);
       reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(blob);
     });
+  }
+
+  /**
+   * Smart photo compression: preserves sharpness (up to 1200px, high-quality smoothing)
+   * using WebP (or JPEG fallback) at quality 0.86, never enlarging already small files.
+   */
+  async function compressImage(file, { maxDim = 1200, quality = 0.86 } = {}) {
+    const origExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const imgUrl = URL.createObjectURL(file);
+
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = imgUrl;
+      });
+
+      const largest = Math.max(img.width, img.height);
+      const scale = largest > maxDim ? maxDim / largest : 1;
+      const targetW = Math.max(1, Math.round(img.width * scale));
+      const targetH = Math.max(1, Math.round(img.height * scale));
+
+      // Keep already-optimized small images untouched
+      if (scale === 1 && file.size <= 220 * 1024) {
+        return {
+          blob: file,
+          mime: file.type || "image/jpeg",
+          ext: origExt,
+          originalBytes: file.size,
+          compressedBytes: file.size
+        };
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      // Prefer WebP for best quality-to-size ratio; fall back to JPEG if unsupported
+      let blob = await canvasToBlob(canvas, "image/webp", quality);
+      let mime = "image/webp";
+      let ext = "webp";
+
+      if (!blob || blob.type !== "image/webp") {
+        blob = await canvasToBlob(canvas, "image/jpeg", quality);
+        mime = "image/jpeg";
+        ext = "jpg";
+      }
+
+      // Never upload a larger compressed blob than the original file
+      if (!blob || (scale === 1 && blob.size >= file.size)) {
+        return {
+          blob: file,
+          mime: file.type || "image/jpeg",
+          ext: origExt,
+          originalBytes: file.size,
+          compressedBytes: file.size
+        };
+      }
+
+      return {
+        blob,
+        mime,
+        ext,
+        originalBytes: file.size,
+        compressedBytes: blob.size
+      };
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
   }
 
   global.ParlourStore = Store;

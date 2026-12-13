@@ -363,6 +363,12 @@
     }
   }
 
+  function formatBytes(bytes) {
+    if (!bytes) return "0 KB";
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
+
   async function handlePhotoUpload(e) {
     e.preventDefault();
     const file = els.photoFile.files[0];
@@ -372,11 +378,16 @@
     }
 
     els.uploadPhotoBtn.disabled = true;
-    els.uploadPhotoBtn.textContent = "अपलोड होत आहे...";
+    els.uploadPhotoBtn.textContent = "कॉम्प्रेस व अपलोड होत आहे...";
     try {
-      await Store.uploadPhoto(file, els.photoTitle.value, "गॅलरी");
+      const result = await Store.uploadPhoto(file, els.photoTitle.value, "गॅलरी");
       els.photoUploadForm.reset();
-      showToast("फोटो यशस्वीरित्या अपलोड झाला!");
+      const s = result && result.stats;
+      if (s && s.compressedBytes < s.originalBytes) {
+        showToast(`फोटो अपलोड झाला! (${formatBytes(s.originalBytes)} → ${formatBytes(s.compressedBytes)})`);
+      } else {
+        showToast("फोटो यशस्वीरित्या अपलोड झाला!");
+      }
       refreshDashboard();
     } catch (err) {
       showToast("अपलोड अयशस्वी: " + err.message);
