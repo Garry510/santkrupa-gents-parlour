@@ -915,8 +915,9 @@ select:focus {
 
 .gallery-item img {
   width: 100%;
-  height: 175px;
+  height: 205px;
   object-fit: cover;
+  object-position: center 15%;
   display: block;
 }
 

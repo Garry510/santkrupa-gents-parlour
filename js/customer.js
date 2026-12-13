@@ -246,28 +246,22 @@
     }
   }
 
+  const SAMPLE_GALLERY_PHOTOS = [
+    { image_url: "images/style-fade-cut.jpg", title: "स्किन फेड व टेक्सचर्ड क्विफ" },
+    { image_url: "images/style-pompadour.jpg", title: "क्लासिक पॉम्पाडॉर हेअर कट" },
+    { image_url: "images/style-undercut.jpg", title: "मॉडर्न क्रॉप अंडरकट" },
+    { image_url: "images/style-royal-beard.jpg", title: "रॉयल बियर्ड व मिशी स्टाईल" },
+    { image_url: "images/style-stubble-beard.jpg", title: "शार्प स्टबल व फेड दाढी" }
+  ];
+
   function renderGallery(photos) {
     renderOwnerPhotos(photos);
-    const galleryOnly = (photos || []).filter(
+    const uploaded = (photos || []).filter(
       (p) => p.category !== "मालक - विठ्ठल वासनकर" && p.category !== "मालक - ईश्वर वासनकर"
     );
+    const galleryItems = [...uploaded, ...SAMPLE_GALLERY_PHOTOS];
 
-    if (galleryOnly.length === 0) {
-      els.galleryGrid.innerHTML = `
-        <div class="gallery-placeholder">
-          <div class="gp-card">
-            <div class="gp-art gp-art-1">💈</div>
-            <div class="gp-cap"><strong>आधुनिक व स्वच्छ पार्लर</strong><span>संतकृपा जेन्ट्स पार्लर</span></div>
-          </div>
-          <div class="gallery-note">
-            📸 दुकान मालक अ‍ॅडमिन पॅनेलमधून दुकानाचे व हेअर स्टाईल्सचे खरे फोटो अपलोड करू शकतात.
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    els.galleryGrid.innerHTML = galleryOnly
+    els.galleryGrid.innerHTML = galleryItems
       .map(
         (photo) => `
         <figure class="gallery-item">
