@@ -261,15 +261,18 @@
       </div>
     </section>
 
-    <!-- Section 2: Shop Interior / Parlour Photos (Flexible Landscape & Portrait) -->
+    <!-- Section 2: Shop Interior / Parlour Photo Booth Slider -->
     <section id="shopPhotosSection" class="card section-block">
       <div class="section-head">
         <div>
           <h2>आमचे दुकान</h2>
-          <p class="section-desc">पार्लरचे फोटो</p>
+          <p class="section-desc">पार्लरचे फोटो • स्लाईड करा किंवा फोटोवर टॅप करून मोठा पहा</p>
         </div>
+        <button id="boothAutoBtn" class="btn btn-outline btn-sm hidden" type="button" title="ऑटो स्लाइड चालू/बंद">
+          ⏸ पॉझ
+        </button>
       </div>
-      <div id="shopPhotosGrid" class="shop-photos-grid">
+      <div id="shopPhotosGrid" class="photo-booth-wrap">
         <!-- Populated dynamically -->
       </div>
     </section>
@@ -382,6 +385,23 @@
         <button id="copyLinkBtn" class="btn btn-outline btn-block" type="button">
           🔗 लिंक कॉपी करा
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Booth Lightbox Modal -->
+  <div id="photoLightbox" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+    <div class="modal-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-card">
+      <button id="lightboxCloseBtn" class="modal-close" type="button" aria-label="बंद करा">✕</button>
+      <div class="lightbox-media">
+        <button id="lightboxPrevBtn" class="booth-arrow booth-prev" type="button" aria-label="मागील फोटो">◀</button>
+        <img id="lightboxImg" src="" alt="" />
+        <button id="lightboxNextBtn" class="booth-arrow booth-next" type="button" aria-label="पुढील फोटो">▶</button>
+      </div>
+      <div class="lightbox-footer">
+        <strong id="lightboxCaption"></strong>
+        <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
       </div>
     </div>
   </div>

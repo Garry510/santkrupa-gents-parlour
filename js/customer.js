@@ -37,6 +37,15 @@
     refreshQueueBtn: document.getElementById("refreshQueueBtn"),
     galleryGrid: document.getElementById("galleryGrid"),
     shopPhotosGrid: document.getElementById("shopPhotosGrid"),
+    boothAutoBtn: document.getElementById("boothAutoBtn"),
+    photoLightbox: document.getElementById("photoLightbox"),
+    lightboxBackdrop: document.getElementById("lightboxBackdrop"),
+    lightboxCloseBtn: document.getElementById("lightboxCloseBtn"),
+    lightboxPrevBtn: document.getElementById("lightboxPrevBtn"),
+    lightboxNextBtn: document.getElementById("lightboxNextBtn"),
+    lightboxImg: document.getElementById("lightboxImg"),
+    lightboxCaption: document.getElementById("lightboxCaption"),
+    lightboxCounter: document.getElementById("lightboxCounter"),
     ratesGrid: document.getElementById("ratesGrid"),
     ownerVitthalPhoto: document.getElementById("ownerVitthalPhoto"),
     ownerIshwarPhoto: document.getElementById("ownerIshwarPhoto"),
@@ -281,11 +290,82 @@
     }
   }
 
+  let boothPhotos = [];
+  let boothIndex = 0;
+  let boothAutoPlay = true;
+  let boothTimer = null;
+  let lastBoothSig = "";
+
+  function updateBoothSlide(nextIdx) {
+    if (boothPhotos.length === 0) return;
+    boothIndex = ((nextIdx % boothPhotos.length) + boothPhotos.length) % boothPhotos.length;
+
+    const track = els.shopPhotosGrid.querySelector(".booth-track");
+    const counter = els.shopPhotosGrid.querySelector(".booth-badge");
+    if (track) {
+      track.style.transform = `translateX(-${boothIndex * 100}%)`;
+    }
+    if (counter) {
+      counter.textContent = `${boothIndex + 1} / ${boothPhotos.length}`;
+    }
+
+    els.shopPhotosGrid.querySelectorAll(".booth-thumb").forEach((btn, idx) => {
+      btn.classList.toggle("active", idx === boothIndex);
+      if (idx === boothIndex) {
+        btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    });
+
+    if (els.photoLightbox && !els.photoLightbox.classList.contains("hidden")) {
+      syncLightbox();
+    }
+  }
+
+  function startBoothAutoPlay() {
+    if (boothTimer) clearInterval(boothTimer);
+    if (!boothAutoPlay || boothPhotos.length <= 1) return;
+    boothTimer = setInterval(() => {
+      updateBoothSlide(boothIndex + 1);
+    }, 4500);
+  }
+
+  function syncLightbox() {
+    const p = boothPhotos[boothIndex];
+    if (!p || !els.photoLightbox) return;
+    els.lightboxImg.src = p.image_url;
+    els.lightboxImg.alt = p.title || "आमचे दुकान";
+    els.lightboxCaption.textContent = p.title || "संतकृपा जेन्ट्स पार्लर";
+    els.lightboxCounter.textContent = `${boothIndex + 1} / ${boothPhotos.length}`;
+    const multi = boothPhotos.length > 1;
+    els.lightboxPrevBtn.classList.toggle("hidden", !multi);
+    els.lightboxNextBtn.classList.toggle("hidden", !multi);
+  }
+
+  function openLightbox(idx) {
+    if (boothPhotos.length === 0 || !els.photoLightbox) return;
+    updateBoothSlide(idx);
+    syncLightbox();
+    els.photoLightbox.classList.remove("hidden");
+  }
+
+  function closeLightbox() {
+    if (els.photoLightbox) els.photoLightbox.classList.add("hidden");
+  }
+
   function renderShopPhotos(photos) {
     if (!els.shopPhotosGrid) return;
     const shopPhotos = Store.getShopInteriorPhotos(photos);
+    const sig = shopPhotos.map((p) => p.id + "|" + p.image_url + "|" + p.title).join("||");
+    if (sig === lastBoothSig && els.shopPhotosGrid.children.length > 0) {
+      return;
+    }
+    lastBoothSig = sig;
+    boothPhotos = shopPhotos;
+    boothIndex = 0;
 
     if (shopPhotos.length === 0) {
+      if (boothTimer) clearInterval(boothTimer);
+      if (els.boothAutoBtn) els.boothAutoBtn.classList.add("hidden");
       els.shopPhotosGrid.innerHTML = `
         <div class="gallery-placeholder">
           <div class="gp-card">
@@ -300,34 +380,117 @@
       return;
     }
 
-    els.shopPhotosGrid.innerHTML = shopPhotos
-      .map(
-        (photo) => `
-        <figure class="shop-photo-item">
-          <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
-          <figcaption>
-            <strong>${escapeHtml(photo.title)}</strong>
-          </figcaption>
-        </figure>
-      `
-      )
-      .join("");
+    const multi = shopPhotos.length > 1;
+    if (els.boothAutoBtn) {
+      els.boothAutoBtn.classList.toggle("hidden", !multi);
+      els.boothAutoBtn.textContent = boothAutoPlay ? "⏸ पॉझ" : "▶ ऑटो";
+    }
 
-    // Adapt layout dynamically based on natural aspect ratio (landscape spans full width, portrait fits grid)
-    els.shopPhotosGrid.querySelectorAll(".shop-photo-item img").forEach((img) => {
-      const applyOrientation = () => {
-        const fig = img.closest(".shop-photo-item");
-        if (!fig || !img.naturalWidth || !img.naturalHeight) return;
-        const isLandscape = img.naturalWidth > img.naturalHeight * 1.12;
-        fig.classList.toggle("is-landscape", isLandscape);
-        fig.classList.toggle("is-portrait", !isLandscape);
-      };
-      if (img.complete) {
-        applyOrientation();
-      } else {
-        img.addEventListener("load", applyOrientation, { once: true });
-      }
+    els.shopPhotosGrid.innerHTML = `
+      <div class="photo-booth" tabindex="0" aria-roledescription="carousel" aria-label="दुकानाचे फोटो बूथ">
+        <div class="booth-stage">
+          <span class="booth-badge">1 / ${shopPhotos.length}</span>
+          <button class="booth-zoom-btn" type="button" aria-label="फोटो मोठा पहा">🔍 मोठा पहा</button>
+          <div class="booth-track">
+            ${shopPhotos
+              .map(
+                (photo, idx) => `
+              <figure class="booth-slide" data-slide-idx="${idx}">
+                <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
+                <figcaption class="booth-caption">
+                  <strong>${escapeHtml(photo.title)}</strong>
+                </figcaption>
+              </figure>
+            `
+              )
+              .join("")}
+          </div>
+          ${
+            multi
+              ? `
+            <button class="booth-arrow booth-prev" type="button" aria-label="मागील फोटो">◀</button>
+            <button class="booth-arrow booth-next" type="button" aria-label="पुढील फोटो">▶</button>
+          `
+              : ""
+          }
+        </div>
+        ${
+          multi
+            ? `
+          <div class="booth-thumbs" role="tablist" aria-label="फोटो थंबनेल">
+            ${shopPhotos
+              .map(
+                (photo, idx) => `
+              <button class="booth-thumb ${idx === 0 ? "active" : ""}" data-thumb-idx="${idx}" type="button" aria-label="${escapeHtml(photo.title)}">
+                <img src="${escapeHtml(photo.image_url)}" alt="" loading="lazy" />
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        `
+            : ""
+        }
+      </div>
+    `;
+
+    const boothEl = els.shopPhotosGrid.querySelector(".photo-booth");
+    const stageEl = els.shopPhotosGrid.querySelector(".booth-stage");
+
+    els.shopPhotosGrid.querySelector(".booth-prev")?.addEventListener("click", () => {
+      updateBoothSlide(boothIndex - 1);
+      startBoothAutoPlay();
     });
+    els.shopPhotosGrid.querySelector(".booth-next")?.addEventListener("click", () => {
+      updateBoothSlide(boothIndex + 1);
+      startBoothAutoPlay();
+    });
+    els.shopPhotosGrid.querySelector(".booth-zoom-btn")?.addEventListener("click", () => {
+      openLightbox(boothIndex);
+    });
+    els.shopPhotosGrid.querySelectorAll(".booth-slide img").forEach((img, idx) => {
+      img.addEventListener("click", () => openLightbox(idx));
+    });
+    els.shopPhotosGrid.querySelectorAll(".booth-thumb").forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        updateBoothSlide(Number(thumb.dataset.thumbIdx));
+        startBoothAutoPlay();
+      });
+    });
+
+    // Touch swipe support on mobile
+    let touchStartX = 0;
+    stageEl.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches[0]) touchStartX = e.touches[0].clientX;
+        if (boothTimer) clearInterval(boothTimer);
+      },
+      { passive: true }
+    );
+    stageEl.addEventListener(
+      "touchend",
+      (e) => {
+        if (!e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) {
+          updateBoothSlide(dx < 0 ? boothIndex + 1 : boothIndex - 1);
+        }
+        startBoothAutoPlay();
+      },
+      { passive: true }
+    );
+
+    boothEl.addEventListener("mouseenter", () => {
+      if (boothTimer) clearInterval(boothTimer);
+    });
+    boothEl.addEventListener("mouseleave", startBoothAutoPlay);
+    boothEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") updateBoothSlide(boothIndex - 1);
+      if (e.key === "ArrowRight") updateBoothSlide(boothIndex + 1);
+    });
+
+    startBoothAutoPlay();
   }
 
   function renderGallery(photos) {
@@ -507,6 +670,29 @@
     els.openQrBtn.addEventListener("click", openQrModal);
     els.closeQrBtn.addEventListener("click", closeQrModal);
     els.qrModalBackdrop.addEventListener("click", closeQrModal);
+    if (els.boothAutoBtn) {
+      els.boothAutoBtn.addEventListener("click", () => {
+        boothAutoPlay = !boothAutoPlay;
+        els.boothAutoBtn.textContent = boothAutoPlay ? "⏸ पॉझ" : "▶ ऑटो";
+        if (boothAutoPlay) {
+          startBoothAutoPlay();
+        } else if (boothTimer) {
+          clearInterval(boothTimer);
+        }
+      });
+    }
+    if (els.photoLightbox) {
+      els.lightboxCloseBtn.addEventListener("click", closeLightbox);
+      els.lightboxBackdrop.addEventListener("click", closeLightbox);
+      els.lightboxPrevBtn.addEventListener("click", () => updateBoothSlide(boothIndex - 1));
+      els.lightboxNextBtn.addEventListener("click", () => updateBoothSlide(boothIndex + 1));
+      document.addEventListener("keydown", (e) => {
+        if (els.photoLightbox.classList.contains("hidden")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") updateBoothSlide(boothIndex - 1);
+        if (e.key === "ArrowRight") updateBoothSlide(boothIndex + 1);
+      });
+    }
     if (els.menuToggleBtn && els.mobileMenuDrawer) {
       els.menuToggleBtn.addEventListener("click", () => {
         const isOpen = !els.mobileMenuDrawer.classList.contains("hidden");
