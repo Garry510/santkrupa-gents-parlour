@@ -16,6 +16,9 @@
     adminPassword: document.getElementById("adminPassword"),
     loginError: document.getElementById("loginError"),
     loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+    adminNotifyBtn: document.getElementById("adminNotifyBtn"),
+    installAdminAppBtn: document.getElementById("installAdminAppBtn"),
+    iosInstallHint: document.getElementById("iosInstallHint"),
     statWaiting: document.getElementById("statWaiting"),
     statServing: document.getElementById("statServing"),
     statDone: document.getElementById("statDone"),
@@ -54,6 +57,10 @@
   let currentSettings = null;
   let currentServices = (cfg.SERVICES || []).map((s) => ({ ...s }));
   let unsubscribeRealtime = null;
+  let adminPollTimer = null;
+  let hasLoadedQueueOnce = false;
+  let knownActiveIds = new Set();
+  const selfAddedIds = new Set();
 
   function getTokenNum(item) {
     return item.display_token || item.token_number;
@@ -177,6 +184,29 @@
     const serving = active.find((e) => e.status === "serving");
     const waiting = active.filter((e) => e.status === "waiting");
     const done = allEntries.filter((e) => e.status === "done");
+
+    if (!hasLoadedQueueOnce) {
+      hasLoadedQueueOnce = true;
+      knownActiveIds = new Set(active.map((e) => e.id));
+    } else {
+      const newlyEnrolled = waiting.filter(
+        (e) => !knownActiveIds.has(e.id) && !selfAddedIds.has(e.id)
+      );
+      newlyEnrolled.forEach((entry) => {
+        const tok = formatToken(getTokenNum(entry));
+        if (window.ParlourNotify) {
+          window.ParlourNotify.send({
+            title: "नवीन ग्राहक रांगेत आला! 💈",
+            body: `${tok} — ${entry.customer_name}`,
+            tag: "new-customer-" + entry.id,
+            url: "/admin.html",
+            soundType: "admin"
+          });
+        }
+        showToast(`🔔 नवीन ग्राहक: ${tok} — ${entry.customer_name}`);
+      });
+      knownActiveIds = new Set(active.map((e) => e.id));
+    }
 
     els.statWaiting.textContent = String(waiting.length);
     els.statServing.textContent = serving ? formatToken(getTokenNum(serving)) : "00";
@@ -314,6 +344,8 @@
     unsubscribeRealtime = Store.subscribeRealtime(() => {
       refreshDashboard();
     });
+    if (adminPollTimer) clearInterval(adminPollTimer);
+    adminPollTimer = setInterval(refreshDashboard, 10000);
   }
 
   function showLogin() {
@@ -321,6 +353,12 @@
       unsubscribeRealtime();
       unsubscribeRealtime = null;
     }
+    if (adminPollTimer) {
+      clearInterval(adminPollTimer);
+      adminPollTimer = null;
+    }
+    hasLoadedQueueOnce = false;
+    knownActiveIds.clear();
     els.adminDashboard.classList.add("hidden");
     els.logoutBtn.classList.add("hidden");
     els.loginSection.classList.remove("hidden");
@@ -397,6 +435,7 @@
         serviceName: srv.name,
         estimatedMinutes: srv.minutes
       });
+      if (created && created.id) selfAddedIds.add(created.id);
       els.walkinForm.reset();
       showToast(`टोकन ${formatToken(getTokenNum(created))} जोडले!`);
       refreshDashboard();
@@ -482,6 +521,18 @@
     if (!Store.isLiveSupabase()) {
       els.demoBanner.classList.remove("hidden");
       els.demoLoginHint.classList.remove("hidden");
+    }
+
+    if (window.ParlourNotify) {
+      window.ParlourNotify.init({
+        installBtn: els.installAdminAppBtn,
+        iosHint: els.iosInstallHint,
+        notifyBtn: els.adminNotifyBtn,
+        onNotifyEnabled: () => {
+          window.ParlourNotify.playChime("admin");
+          showToast("नवीन ग्राहक आल्यास तुम्हाला अलर्ट मिळेल!");
+        }
+      });
     }
 
     populateWalkinServices();

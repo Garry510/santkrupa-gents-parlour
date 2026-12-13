@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0A0704" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="संतकृपा पार्लर" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/jpeg" href="Gents-Parlour-Logo.jpg" />
-  <link rel="apple-touch-icon" href="Gents-Parlour-Logo.jpg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <title>संतकृपा जेन्ट्स पार्लर | ऑनलाईन रांग व टोकन</title>
   <meta name="description" content="संतकृपा जेन्ट्स पार्लरमध्ये QR कोड स्कॅन करून घरबसल्या रांगेत नंबर लावा आणि थेट प्रतीक्षा यादी पहा." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -163,6 +167,9 @@
         तुमच्या आधी <strong id="myAheadCount">0</strong> ग्राहक आहेत (अंदाजे <strong id="myWaitMins">0</strong> मिनिटे).
       </div>
       <div id="myTokenActions" class="my-token-actions">
+        <button id="customerNotifyBtn" type="button" class="btn btn-gold btn-sm btn-block">
+          🔔 अलर्ट सुरू करा
+        </button>
         <button id="withdrawMyTokenBtn" type="button" class="btn btn-danger-outline btn-sm btn-block">
           ✕ मला थांबायचे नाही — माझा नंबर रद्द करा
         </button>
@@ -371,6 +378,7 @@
   <script src="js/config.js"></script>
   <script src="js/qr.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/notify.js"></script>
   <script src="js/customer.js"></script>
   <script src="js/effects3d.js"></script>
 </body>

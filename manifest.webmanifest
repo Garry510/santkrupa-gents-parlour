@@ -1,0 +1,26 @@
+{
+  "name": "संतकृपा जेन्ट्स पार्लर",
+  "short_name": "संतकृपा पार्लर",
+  "description": "QR कोड स्कॅन करून रांगेत नंबर लावा आणि थेट प्रतीक्षा यादी पहा.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0704",
+  "theme_color": "#0A0704",
+  "lang": "mr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

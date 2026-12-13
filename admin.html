@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0A0704" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="संतकृपा Admin" />
+  <link rel="manifest" href="/manifest-admin.webmanifest" />
   <link rel="icon" type="image/jpeg" href="Gents-Parlour-Logo.jpg" />
-  <link rel="apple-touch-icon" href="Gents-Parlour-Logo.jpg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <title>मालक अ‍ॅडमिन पॅनेल | संतकृपा जेन्ट्स पार्लर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,6 +88,19 @@
 
     <!-- Admin Dashboard (Hidden until logged in) -->
     <div id="adminDashboard" class="hidden">
+      <!-- App Install & Live Alert Bar -->
+      <section class="app-toolbar" aria-label="अ‍ॅप व सूचना सेटिंग">
+        <button id="adminNotifyBtn" type="button" class="btn btn-gold btn-sm">
+          🔔 अलर्ट सुरू करा
+        </button>
+        <button id="installAdminAppBtn" type="button" class="btn btn-outline-gold btn-sm hidden">
+          📲 फोनवर Admin अ‍ॅप इन्स्टॉल करा
+        </button>
+      </section>
+      <p id="iosInstallHint" class="ios-install-hint hidden">
+        📲 iPhone वर अ‍ॅप इन्स्टॉल करण्यासाठी Safari मध्ये <strong>Share (⬆️) → Add to Home Screen</strong> निवडा.
+      </p>
+
       <!-- Top Summary Metrics -->
       <section class="admin-stats">
         <div class="stat-card">
@@ -294,6 +311,7 @@
   <script src="js/config.js"></script>
   <script src="js/qr.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/notify.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/effects3d.js"></script>
 </body>

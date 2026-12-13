@@ -23,6 +23,7 @@
     myTokenBadge: document.getElementById("myTokenBadge"),
     myTokenAheadBox: document.getElementById("myTokenAheadBox"),
     myTokenActions: document.getElementById("myTokenActions"),
+    customerNotifyBtn: document.getElementById("customerNotifyBtn"),
     withdrawMyTokenBtn: document.getElementById("withdrawMyTokenBtn"),
     myAheadCount: document.getElementById("myAheadCount"),
     myWaitMins: document.getElementById("myWaitMins"),
@@ -190,7 +191,22 @@
           els.myTokenBadge.className = "badge badge-serving";
           els.myTokenAheadBox.innerHTML =
             "🎉 <strong>कृपया खुर्चीवर या!</strong> तुमची सेवा सुरू होत आहे.";
-          if (els.myTokenActions) els.myTokenActions.classList.add("hidden");
+          if (els.withdrawMyTokenBtn) els.withdrawMyTokenBtn.classList.add("hidden");
+
+          const notifiedKey = "santkrupa_notified_turn_v1";
+          if (localStorage.getItem(notifiedKey) !== mine.id) {
+            localStorage.setItem(notifiedKey, mine.id);
+            if (window.ParlourNotify) {
+              window.ParlourNotify.send({
+                title: "तुमचा नंबर आला आहे! ✂️",
+                body: `टोकन ${formatToken(getTokenNum(mine))} (${mine.customer_name}) — कृपया खुर्चीवर या!`,
+                tag: "turn-" + mine.id,
+                url: "/index.html",
+                soundType: "customer"
+              });
+            }
+            showToast(`🎉 टोकन ${formatToken(getTokenNum(mine))} — तुमचा नंबर आला आहे! कृपया खुर्चीवर या.`);
+          }
         } else {
           const myIdx = entries.findIndex((e) => e.id === mine.id);
           const aheadEntries = myIdx > 0 ? entries.slice(0, myIdx) : [];
@@ -198,8 +214,11 @@
           els.myTokenBadge.textContent = "प्रतीक्षेत";
           els.myTokenBadge.className = "badge badge-waiting";
           els.myTokenAheadBox.innerHTML = `तुमच्या आधी <strong>${aheadEntries.length}</strong> ग्राहक आहेत (अंदाजे <strong>${aheadMins}</strong> मिनिटे).`;
+          if (els.withdrawMyTokenBtn) {
+            els.withdrawMyTokenBtn.classList.toggle("hidden", !saved.cancel_secret);
+          }
           if (els.myTokenActions) {
-            els.myTokenActions.classList.toggle("hidden", !saved.cancel_secret);
+            els.myTokenActions.classList.remove("hidden");
           }
         }
       } else {
@@ -327,6 +346,9 @@
     els.submitJoinBtn.innerHTML = "<span>नोंदणी होत आहे...</span>";
 
     try {
+      if (window.ParlourNotify && window.ParlourNotify.getPermission() === "default") {
+        window.ParlourNotify.requestPermission();
+      }
       const avgMins = (currentSettings && currentSettings.avg_minutes_per_customer) || 20;
       const created = await Store.joinQueue({
         customerName: name,
@@ -401,6 +423,13 @@
   function init() {
     if (!Store.isLiveSupabase()) {
       els.demoBanner.classList.remove("hidden");
+    }
+
+    if (window.ParlourNotify) {
+      window.ParlourNotify.init({
+        notifyBtn: els.customerNotifyBtn,
+        onNotifyEnabled: () => showToast("नंबर आल्यास तुम्हाला अलर्ट मिळेल!")
+      });
     }
 
     renderRates();

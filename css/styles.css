@@ -601,6 +601,36 @@ body.admin-body {
 
 .my-token-actions {
   margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.app-toolbar .btn {
+  flex: 1 1 160px;
+}
+
+.btn-notify-on {
+  background: var(--green-bg) !important;
+  color: var(--green) !important;
+  border-color: #86efac !important;
+}
+
+.ios-install-hint {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--black-2);
+  color: var(--gold-bright);
+  border: 1px solid var(--border-gold);
+  font-size: 0.82rem;
 }
 
 .my-token-actions .btn-danger-outline {
