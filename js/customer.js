@@ -28,7 +28,6 @@
     joinQueueForm: document.getElementById("joinQueueForm"),
     customerName: document.getElementById("customerName"),
     customerPhone: document.getElementById("customerPhone"),
-    serviceOptionsGrid: document.getElementById("serviceOptionsGrid"),
     formError: document.getElementById("formError"),
     submitJoinBtn: document.getElementById("submitJoinBtn"),
     queueList: document.getElementById("queueList"),
@@ -50,7 +49,6 @@
     toast: document.getElementById("toast")
   };
 
-  let selectedService = cfg.SERVICES[0];
   let currentSettings = null;
   let activeQueue = [];
 
@@ -104,30 +102,7 @@
     );
   }
 
-  function renderServices() {
-    els.serviceOptionsGrid.innerHTML = cfg.SERVICES.map(
-      (srv, idx) => `
-      <label class="service-chip ${idx === 0 ? "selected" : ""}" data-service-id="${srv.id}">
-        <input type="radio" name="service" value="${srv.id}" ${idx === 0 ? "checked" : ""} />
-        <span class="chip-icon">${srv.icon}</span>
-        <span class="chip-text">
-          <strong>${escapeHtml(srv.name)}</strong>
-          <small>₹${srv.price} • ~${srv.minutes} मि.</small>
-        </span>
-      </label>
-    `
-    ).join("");
-
-    els.serviceOptionsGrid.querySelectorAll('input[name="service"]').forEach((radio) => {
-      radio.addEventListener("change", (e) => {
-        const id = e.target.value;
-        selectedService = cfg.SERVICES.find((s) => s.id === id) || cfg.SERVICES[0];
-        els.serviceOptionsGrid.querySelectorAll(".service-chip").forEach((chip) => {
-          chip.classList.toggle("selected", chip.dataset.serviceId === id);
-        });
-      });
-    });
-
+  function renderRates() {
     els.ratesGrid.innerHTML = cfg.SERVICES.map(
       (srv) => `
       <div class="rate-item">
@@ -332,17 +307,15 @@
     els.submitJoinBtn.innerHTML = "<span>नोंदणी होत आहे...</span>";
 
     try {
+      const avgMins = (currentSettings && currentSettings.avg_minutes_per_customer) || 20;
       const created = await Store.joinQueue({
         customerName: name,
         phone,
-        serviceName: selectedService.name,
-        estimatedMinutes: selectedService.minutes
+        serviceName: "सलून सेवा",
+        estimatedMinutes: avgMins
       });
       saveMyToken(created);
       els.joinQueueForm.reset();
-      // Reset selected chip to first
-      selectedService = cfg.SERVICES[0];
-      renderServices();
 
       await refreshAll();
       showToast(`तुमचा टोकन नंबर ${formatToken(created.token_number)} यशस्वीरित्या नोंदवला गेला!`);
@@ -383,7 +356,7 @@
       els.demoBanner.classList.remove("hidden");
     }
 
-    renderServices();
+    renderRates();
     refreshAll();
 
     // Auto-focus form if scanned via QR (?join=1)
