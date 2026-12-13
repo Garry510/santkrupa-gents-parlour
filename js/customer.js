@@ -239,10 +239,10 @@
     const ishwar = list.find((p) => p.category === "मालक - ईश्वर वासनकर");
 
     if (vitthal && els.ownerVitthalPhoto) {
-      els.ownerVitthalPhoto.innerHTML = `<img src="${escapeHtml(vitthal.image_url)}" alt="Vitthal Wasankar" class="owner-photo-img" loading="lazy" />`;
+      els.ownerVitthalPhoto.innerHTML = `<img src="${escapeHtml(vitthal.image_url)}" alt="विठ्ठल वासनकर" class="owner-photo-img" loading="lazy" />`;
     }
     if (ishwar && els.ownerIshwarPhoto) {
-      els.ownerIshwarPhoto.innerHTML = `<img src="${escapeHtml(ishwar.image_url)}" alt="Ishwar Wasankar" class="owner-photo-img" loading="lazy" />`;
+      els.ownerIshwarPhoto.innerHTML = `<img src="${escapeHtml(ishwar.image_url)}" alt="ईश्वर वासनकर" class="owner-photo-img" loading="lazy" />`;
     }
   }
 
