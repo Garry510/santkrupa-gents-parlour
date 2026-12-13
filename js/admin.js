@@ -589,6 +589,13 @@
         onNotifyEnabled: () => {
           window.ParlourNotify.playChime("admin");
           showToast("नवीन ग्राहक आल्यास तुम्हाला अलर्ट मिळेल!");
+        },
+        onInstallFallback: (isIos) => {
+          showToast(
+            isIos
+              ? "iPhone वर Share (⬆️) → 'Add to Home Screen' दाबा!"
+              : "Chrome मेनू (⋮) → 'Install App' किंवा 'Add to Home Screen' निवडा!"
+          );
         }
       });
     }

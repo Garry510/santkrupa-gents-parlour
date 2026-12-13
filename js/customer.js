@@ -56,6 +56,7 @@
     footerHoursText: document.getElementById("footerHoursText"),
     callShopLink: document.getElementById("callShopLink"),
     openQrBtn: document.getElementById("openQrBtn"),
+    installCustomerAppBtn: document.getElementById("installCustomerAppBtn"),
     qrModal: document.getElementById("qrModal"),
     qrModalBackdrop: document.getElementById("qrModalBackdrop"),
     closeQrBtn: document.getElementById("closeQrBtn"),
@@ -641,8 +642,16 @@
 
     if (window.ParlourNotify) {
       window.ParlourNotify.init({
+        installBtn: els.installCustomerAppBtn,
         notifyBtn: els.customerNotifyBtn,
-        onNotifyEnabled: () => showToast("नंबर आल्यास तुम्हाला अलर्ट मिळेल!")
+        onNotifyEnabled: () => showToast("नंबर आल्यास तुम्हाला अलर्ट मिळेल!"),
+        onInstallFallback: (isIos) => {
+          showToast(
+            isIos
+              ? "iPhone वर Share (⬆️) → 'Add to Home Screen' दाबा!"
+              : "ब्राउझर मेनू (⋮) → 'Install App' किंवा 'Add to Home Screen' निवडा!"
+          );
+        }
       });
     }
 

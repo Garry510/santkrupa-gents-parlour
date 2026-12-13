@@ -101,7 +101,7 @@
     );
   }
 
-  function init({ installBtn, iosHint, notifyBtn, onNotifyEnabled }) {
+  function init({ installBtn, iosHint, notifyBtn, onNotifyEnabled, onInstallFallback }) {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
@@ -109,8 +109,16 @@
     // Unlock audio cleanly on first tap anywhere
     document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
 
-    // Android / Desktop PWA Install Prompt
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    // Android / Desktop PWA Install Prompt + Fallback Guide
     if (installBtn) {
+      if (isStandalone()) {
+        installBtn.classList.add("hidden");
+      } else {
+        installBtn.classList.remove("hidden");
+      }
+
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
@@ -120,13 +128,16 @@
       });
 
       installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          installBtn.classList.add("hidden");
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            installBtn.classList.add("hidden");
+          }
+          deferredPrompt = null;
+        } else if (onInstallFallback) {
+          onInstallFallback(isIos);
         }
-        deferredPrompt = null;
       });
 
       window.addEventListener("appinstalled", () => {
@@ -137,7 +148,6 @@
 
     // iOS Safari Add-to-Home-Screen instruction
     if (iosHint && !isStandalone()) {
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       if (isIos) {
         iosHint.classList.remove("hidden");
       }
