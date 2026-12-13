@@ -973,6 +973,97 @@ select:focus {
   gap: 2px;
 }
 
+/* Flexible Shop Interior Photos (Adapts automatically to Landscape & Portrait) */
+.shop-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.shop-photo-item {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--black);
+  color: var(--cream-card);
+}
+
+.shop-photo-item.is-landscape {
+  grid-column: 1 / -1;
+}
+
+.shop-photo-item img {
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.shop-photo-item.is-portrait img {
+  max-height: 360px;
+}
+
+.shop-photo-item:hover img {
+  transform: scale(1.03);
+}
+
+.shop-photo-item figcaption {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  color: var(--cream-card);
+}
+
+@media (max-width: 520px) {
+  .shop-photos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.upload-section-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.toggle-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--cream);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.toggle-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-pill:has(input:checked) {
+  background: var(--black);
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+}
+
+@media (max-width: 520px) {
+  .upload-section-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+
 .gallery-cat {
   font-size: 0.72rem;
   color: var(--gold-bright);

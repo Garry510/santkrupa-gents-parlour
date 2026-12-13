@@ -412,11 +412,16 @@
         (p) =>
           p.category !== "__hidden_sample__" &&
           p.category !== "__rate_card__" &&
+          p.category !== "आमचे दुकान" &&
           p.category !== "मालक - विठ्ठल वासनकर" &&
           p.category !== "मालक - ईश्वर वासनकर"
       );
       const samples = (cfg.DEFAULT_GALLERY_PHOTOS || []).filter((s) => !hiddenIds.has(s.id));
       return [...uploaded, ...samples];
+    },
+
+    getShopInteriorPhotos(rawPhotos) {
+      return (rawPhotos || []).filter((p) => p.category === "आमचे दुकान");
     },
 
     getServices(rawPhotos) {

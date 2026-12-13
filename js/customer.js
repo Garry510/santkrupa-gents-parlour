@@ -36,6 +36,7 @@
     queueList: document.getElementById("queueList"),
     refreshQueueBtn: document.getElementById("refreshQueueBtn"),
     galleryGrid: document.getElementById("galleryGrid"),
+    shopPhotosGrid: document.getElementById("shopPhotosGrid"),
     ratesGrid: document.getElementById("ratesGrid"),
     ownerVitthalPhoto: document.getElementById("ownerVitthalPhoto"),
     ownerIshwarPhoto: document.getElementById("ownerIshwarPhoto"),
@@ -280,8 +281,58 @@
     }
   }
 
+  function renderShopPhotos(photos) {
+    if (!els.shopPhotosGrid) return;
+    const shopPhotos = Store.getShopInteriorPhotos(photos);
+
+    if (shopPhotos.length === 0) {
+      els.shopPhotosGrid.innerHTML = `
+        <div class="gallery-placeholder">
+          <div class="gp-card">
+            <div class="gp-art gp-art-1">🏪</div>
+            <div class="gp-cap"><strong>संतकृपा जेन्ट्स पार्लर</strong><span>स्वच्छ, आधुनिक व आरामदायी पार्लर</span></div>
+          </div>
+          <div class="gallery-note">
+            📸 मालक अ‍ॅडमिन पॅनेलमधून दुकानाचे (लँडस्केप किंवा पोर्ट्रेट) फोटो अपलोड करू शकतात.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    els.shopPhotosGrid.innerHTML = shopPhotos
+      .map(
+        (photo) => `
+        <figure class="shop-photo-item">
+          <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
+          <figcaption>
+            <strong>${escapeHtml(photo.title)}</strong>
+          </figcaption>
+        </figure>
+      `
+      )
+      .join("");
+
+    // Adapt layout dynamically based on natural aspect ratio (landscape spans full width, portrait fits grid)
+    els.shopPhotosGrid.querySelectorAll(".shop-photo-item img").forEach((img) => {
+      const applyOrientation = () => {
+        const fig = img.closest(".shop-photo-item");
+        if (!fig || !img.naturalWidth || !img.naturalHeight) return;
+        const isLandscape = img.naturalWidth > img.naturalHeight * 1.12;
+        fig.classList.toggle("is-landscape", isLandscape);
+        fig.classList.toggle("is-portrait", !isLandscape);
+      };
+      if (img.complete) {
+        applyOrientation();
+      } else {
+        img.addEventListener("load", applyOrientation, { once: true });
+      }
+    });
+  }
+
   function renderGallery(photos) {
     renderOwnerPhotos(photos);
+    renderShopPhotos(photos);
     const galleryItems = Store.getVisibleGalleryPhotos(photos);
 
     els.galleryGrid.innerHTML = galleryItems

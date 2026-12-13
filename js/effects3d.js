@@ -60,7 +60,7 @@
     document.querySelectorAll(".metric-box, .stat-card").forEach((el) => {
       attachTilt(el, 6);
     });
-    document.querySelectorAll(".gallery-item, .rate-item, .service-chip, .owner-card").forEach((el) => {
+    document.querySelectorAll(".gallery-item, .shop-photo-item, .rate-item, .service-chip, .owner-card").forEach((el) => {
       attachTilt(el, 5);
     });
   }
@@ -71,6 +71,7 @@
     const observeTargets = [
       { id: "queueList", sel: ".queue-row" },
       { id: "galleryGrid", sel: ".gallery-item" },
+      { id: "shopPhotosGrid", sel: ".shop-photo-item" },
       { id: "ratesGrid", sel: ".rate-item" },
       { id: "serviceOptionsGrid", sel: ".service-chip" },
       { id: "adminQueueList", sel: ".admin-queue-item" }

@@ -274,7 +274,9 @@
   }
 
   function renderPhotos(photos) {
-    const visiblePhotos = Store.getVisibleGalleryPhotos(photos);
+    const shopPhotos = Store.getShopInteriorPhotos(photos);
+    const hairstylePhotos = Store.getVisibleGalleryPhotos(photos);
+    const visiblePhotos = [...shopPhotos, ...hairstylePhotos];
     if (visiblePhotos.length === 0) {
       els.adminPhotoGrid.innerHTML = `<p class="muted-text">सध्या गॅलरीमध्ये एकही फोटो नाही.</p>`;
       return;
@@ -288,6 +290,7 @@
           <div class="apc-body">
             <div>
               <strong>${escapeHtml(photo.title)}</strong>
+              <span class="apc-cat">${photo.category === "आमचे दुकान" ? "🏪 आमचे दुकान" : "✂️ हेअर स्टाईल गॅलरी"}</span>
             </div>
             <button class="btn btn-danger-outline btn-sm" data-delete-photo="${escapeHtml(photo.id)}" type="button">🗑️ हटवा</button>
           </div>
@@ -458,10 +461,13 @@
       return;
     }
 
+    const selectedRadio = document.querySelector('input[name="photoSection"]:checked');
+    const targetSection = selectedRadio ? selectedRadio.value : "गॅलरी";
+
     els.uploadPhotoBtn.disabled = true;
     els.uploadPhotoBtn.textContent = "कॉम्प्रेस व अपलोड होत आहे...";
     try {
-      const result = await Store.uploadPhoto(file, els.photoTitle.value, "गॅलरी");
+      const result = await Store.uploadPhoto(file, els.photoTitle.value, targetSection);
       els.photoUploadForm.reset();
       const s = result && result.stats;
       if (s && s.compressedBytes < s.originalBytes) {

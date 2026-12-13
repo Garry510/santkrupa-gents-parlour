@@ -187,6 +187,19 @@
           </div>
           <form id="photoUploadForm" class="queue-form">
             <div class="form-group">
+              <label>कोणत्या विभागात फोटो टाकायचा?</label>
+              <div class="upload-section-toggle" role="radiogroup" aria-label="विभाग निवडा">
+                <label class="toggle-pill">
+                  <input type="radio" name="photoSection" value="गॅलरी" checked />
+                  <span>✂️ हेअर स्टाईल गॅलरी</span>
+                </label>
+                <label class="toggle-pill">
+                  <input type="radio" name="photoSection" value="आमचे दुकान" />
+                  <span>🏪 आमचे दुकान (पार्लरचे फोटो)</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
               <label for="photoTitle">फोटोचे नाव / शीर्षक</label>
               <input id="photoTitle" type="text" placeholder="उदा. फेड हेअर कट / आमचे दुकान" required />
             </div>

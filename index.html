@@ -56,9 +56,10 @@
       <nav class="top-nav" aria-label="मुख्य मेनू">
         <a href="#joinSection" class="top-nav-link">नंबर लावा</a>
         <a href="#queueSection" class="top-nav-link">रांग पहा</a>
-        <a href="#gallerySection" class="top-nav-link">गॅलरी</a>
+        <a href="#gallerySection" class="top-nav-link">हेअर स्टाईल</a>
+        <a href="#shopPhotosSection" class="top-nav-link">आमचे दुकान</a>
         <a href="#ratesSection" class="top-nav-link">दरपत्रक</a>
-        <a href="#ownersSection" class="top-nav-link">आमचे मालक</a>
+        <a href="#ownersSection" class="top-nav-link">मालक</a>
       </nav>
 
       <div class="header-actions">
@@ -79,7 +80,8 @@
       <div class="container mobile-menu-list">
         <a href="#joinSection" class="mobile-menu-link">🎫 रांगेत नंबर लावा</a>
         <a href="#queueSection" class="mobile-menu-link">👥 थेट रांग पहा</a>
-        <a href="#gallerySection" class="mobile-menu-link">📸 दुकान व हेअर स्टाईल गॅलरी</a>
+        <a href="#gallerySection" class="mobile-menu-link">✂️ हेअर स्टाईल गॅलरी</a>
+        <a href="#shopPhotosSection" class="mobile-menu-link">🏪 आमचे दुकान (पार्लरचे फोटो)</a>
         <a href="#ratesSection" class="mobile-menu-link">💈 सेवा व दरपत्रक</a>
         <a href="#ownersSection" class="mobile-menu-link">👑 आमचे मालक (Owners)</a>
         <a href="admin.html" class="mobile-menu-link mobile-menu-admin">🔐 मालक लॉगिन (Admin)</a>
@@ -246,15 +248,28 @@
       </div>
     </section>
 
-    <!-- Photo Gallery (Loaded from Supabase Storage / shop_photos) -->
+    <!-- Section 1: Hairstyle Gallery -->
     <section id="gallerySection" class="card section-block">
       <div class="section-head">
         <div>
-          <h2>आमचे दुकान व हेअर स्टाईल गॅलरी</h2>
-          <p class="section-desc">नवीनतम हेअर कट्स आणि पार्लरचे फोटो पहा.</p>
+          <h2>हेअर स्टाईल गॅलरी</h2>
+          <p class="section-desc">नवीनतम हेअर कट्स आणि बियर्ड स्टाईल्स पहा.</p>
         </div>
       </div>
       <div id="galleryGrid" class="gallery-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Section 2: Shop Interior / Parlour Photos (Flexible Landscape & Portrait) -->
+    <section id="shopPhotosSection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>आमचे दुकान</h2>
+          <p class="section-desc">पार्लरचे फोटो</p>
+        </div>
+      </div>
+      <div id="shopPhotosGrid" class="shop-photos-grid">
         <!-- Populated dynamically -->
       </div>
     </section>
