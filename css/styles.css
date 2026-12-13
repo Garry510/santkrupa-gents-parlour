@@ -5,23 +5,25 @@
    ========================================================================== */
 
 :root {
-  /* Core Palette */
-  --black: #0e0d0b;
-  --black-2: #181613;
-  --black-3: #24201b;
-  --gold: #c99738;
-  --gold-bright: #eab949;
-  --gold-deep: #9c7120;
-  --gold-tint: #fbf3df;
-  --cream: #f6efe2;
-  --cream-card: #fffdf8;
-  --cream-soft: #f2e8d5;
-  --border: #e3d5ba;
-  --border-gold: rgba(201, 151, 56, 0.45);
-  --text: #161411;
-  --text-muted: #665d50;
-  --text-on-dark: #f7f0e2;
-  --text-muted-dark: #c4b8a5;
+  /* Core Palette (Matched to Gents-Parlour-Logo.jpg) */
+  --black: #0a0704;
+  --black-2: #161009;
+  --black-3: #22180e;
+  --gold: #d68b16;
+  --gold-bright: #f6b83b;
+  --gold-deep: #9c610b;
+  --gold-tint: #fdf3dc;
+  --cream: #faf3e6;
+  --cream-card: #fffdf9;
+  --cream-soft: #f2e6d0;
+  --border: #e5d4b4;
+  --border-gold: rgba(246, 184, 59, 0.48);
+  --text: #161009;
+  --text-muted: #685947;
+  --text-on-dark: #faf3e6;
+  --text-muted-dark: #cfc0a8;
+  --pole-red: #c82829;
+  --pole-blue: #1d4ed8;
 
   /* Semantic Accents */
   --green: #166534;
@@ -103,14 +105,14 @@ body.admin-body {
   width: 100%;
   background: repeating-linear-gradient(
     -45deg,
-    var(--gold-bright) 0px,
-    var(--gold-bright) 12px,
-    var(--black) 12px,
-    var(--black) 20px,
-    var(--cream) 20px,
-    var(--cream) 28px,
-    var(--black) 28px,
-    var(--black) 36px
+    var(--pole-red) 0px,
+    var(--pole-red) 10px,
+    #ffffff 10px,
+    #ffffff 20px,
+    var(--pole-blue) 20px,
+    var(--pole-blue) 30px,
+    #ffffff 30px,
+    #ffffff 40px
   );
 }
 
@@ -141,17 +143,63 @@ body.admin-body {
 }
 
 .brand-logo {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
-  background: linear-gradient(145deg, rgba(234, 185, 73, 0.22), rgba(201, 151, 56, 0.08));
-  border: 1.5px solid var(--gold);
-  color: var(--gold-bright);
+  overflow: hidden;
+  background: var(--black);
+  border: 1.5px solid var(--gold-bright);
   display: grid;
   place-items: center;
-  font-size: 1.35rem;
   flex-shrink: 0;
-  box-shadow: inset 0 0 10px rgba(234, 185, 73, 0.14);
+  box-shadow: 0 0 14px rgba(246, 184, 59, 0.28);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-logo-showcase {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(246, 184, 59, 0.52);
+  background: #070503;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 24px rgba(246, 184, 59, 0.16);
+}
+
+.hero-logo-banner {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.login-logo-img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  border-radius: 14px;
+  border: 1.5px solid var(--gold);
+  margin: 0 auto 12px;
+  display: block;
+  box-shadow: 0 8px 22px rgba(10, 7, 4, 0.22);
+}
+
+.poster-logo-img {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  margin: 0 auto 12px;
+  display: block;
 }
 
 .brand h1 {
@@ -1508,16 +1556,16 @@ select:focus {
   inset: -40px 0 0 0;
   background: repeating-linear-gradient(
     -35deg,
-    var(--gold-bright) 0px,
-    var(--gold-bright) 6px,
-    var(--black) 6px,
-    var(--black) 11px,
-    var(--cream-card) 11px,
-    var(--cream-card) 16px,
-    var(--black) 16px,
-    var(--black) 21px
+    var(--pole-red) 0px,
+    var(--pole-red) 6px,
+    #ffffff 6px,
+    #ffffff 12px,
+    var(--pole-blue) 12px,
+    var(--pole-blue) 18px,
+    #ffffff 18px,
+    #ffffff 24px
   );
-  animation: barberSpin 1.8s linear infinite;
+  animation: barberSpin 1.7s linear infinite;
 }
 
 .pole-gloss {
