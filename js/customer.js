@@ -273,7 +273,6 @@
         <figure class="gallery-item">
           <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
           <figcaption>
-            <span class="gallery-cat">${escapeHtml(photo.category || "फोटो")}</span>
             <strong>${escapeHtml(photo.title)}</strong>
           </figcaption>
         </figure>

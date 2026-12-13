@@ -29,7 +29,6 @@
     walkinService: document.getElementById("walkinService"),
     photoUploadForm: document.getElementById("photoUploadForm"),
     photoTitle: document.getElementById("photoTitle"),
-    photoCategory: document.getElementById("photoCategory"),
     photoFile: document.getElementById("photoFile"),
     uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
     adminPhotoGrid: document.getElementById("adminPhotoGrid"),
@@ -220,7 +219,6 @@
           <div class="apc-body">
             <div>
               <strong>${escapeHtml(photo.title)}</strong>
-              <span class="apc-cat">${escapeHtml(photo.category || "")}</span>
             </div>
             <button class="btn btn-danger-outline btn-sm" data-delete-photo="${escapeHtml(photo.id)}" type="button">🗑️ हटवा</button>
           </div>
@@ -376,7 +374,7 @@
     els.uploadPhotoBtn.disabled = true;
     els.uploadPhotoBtn.textContent = "अपलोड होत आहे...";
     try {
-      await Store.uploadPhoto(file, els.photoTitle.value, els.photoCategory.value);
+      await Store.uploadPhoto(file, els.photoTitle.value, "गॅलरी");
       els.photoUploadForm.reset();
       showToast("फोटो यशस्वीरित्या अपलोड झाला!");
       refreshDashboard();
