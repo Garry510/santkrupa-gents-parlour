@@ -287,14 +287,15 @@
         rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
       }
       const format = ((data << 10) | rem) ^ 0x5412;
-      for (let i = 0; i <= 5; i++) grid[8][i] = (format >>> i) & 1;
-      grid[8][7] = (format >>> 6) & 1;
+      // Bit 14 (MSB) -> (8, 0) & (size-1, 8) ... Bit 0 (LSB) -> (0, 8) & (8, size-1)
+      for (let i = 0; i <= 5; i++) grid[8][i] = (format >>> (14 - i)) & 1;
+      grid[8][7] = (format >>> 8) & 1;
       grid[8][8] = (format >>> 7) & 1;
-      grid[7][8] = (format >>> 8) & 1;
-      for (let i = 9; i < 15; i++) grid[14 - i][8] = (format >>> i) & 1;
+      grid[7][8] = (format >>> 6) & 1;
+      for (let i = 0; i <= 5; i++) grid[5 - i][8] = (format >>> (5 - i)) & 1;
 
-      for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = (format >>> i) & 1;
-      for (let i = 7; i < 15; i++) grid[8][size - 15 + i] = (format >>> i) & 1;
+      for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = (format >>> (14 - i)) & 1;
+      for (let i = 7; i < 15; i++) grid[8][size - 15 + i] = (format >>> (14 - i)) & 1;
     }
 
     function penaltyScore(grid) {
@@ -359,7 +360,7 @@
   function toSvg(text, pxSize = 220) {
     const { version, codewords } = encodeData(String(text));
     const { size, grid } = buildMatrix(version, codewords);
-    const margin = 3;
+    const margin = 4;
     const total = size + margin * 2;
     let paths = "";
     for (let r = 0; r < size; r++) {
@@ -369,7 +370,7 @@
         }
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pxSize}" height="${pxSize}" viewBox="0 0 ${total} ${total}" style="width:100%;max-width:${pxSize}px;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="100%" height="100%" fill="#ffffff"/><path d="${paths}" fill="#1c1917"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${pxSize}" height="${pxSize}" viewBox="0 0 ${total} ${total}" style="width:100%;max-width:${pxSize}px;height:auto;display:block;" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="100%" height="100%" fill="#ffffff"/><path d="${paths}" fill="#000000"/></svg>`;
   }
 
   function downloadPng(text, filename = "santkrupa-parlour-qr.png", sizePx = 1000) {
