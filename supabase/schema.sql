@@ -101,7 +101,18 @@ CREATE TABLE IF NOT EXISTS public.shop_photos (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 6. Row Level Security (RLS)
+-- 6. Table Grants + Row Level Security (RLS)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+GRANT SELECT ON public.shop_settings TO anon, authenticated;
+GRANT UPDATE ON public.shop_settings TO authenticated;
+
+GRANT SELECT, INSERT ON public.queue_entries TO anon, authenticated;
+GRANT UPDATE, DELETE ON public.queue_entries TO authenticated;
+
+GRANT SELECT ON public.shop_photos TO anon, authenticated;
+GRANT INSERT, DELETE ON public.shop_photos TO authenticated;
+
 ALTER TABLE public.shop_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.queue_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.shop_photos ENABLE ROW LEVEL SECURITY;
