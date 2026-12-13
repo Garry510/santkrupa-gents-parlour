@@ -25,6 +25,7 @@
     adminRefreshBtn: document.getElementById("adminRefreshBtn"),
     adminShopStatusLabel: document.getElementById("adminShopStatusLabel"),
     toggleOpenBtn: document.getElementById("toggleOpenBtn"),
+    callNextBtn: document.getElementById("callNextBtn"),
     adminQueueList: document.getElementById("adminQueueList"),
     completedList: document.getElementById("completedList"),
     walkinForm: document.getElementById("walkinForm"),
@@ -56,6 +57,7 @@
 
   let currentSettings = null;
   let currentServices = (cfg.SERVICES || []).map((s) => ({ ...s }));
+  let currentActiveQueue = [];
   let unsubscribeRealtime = null;
   let adminPollTimer = null;
   let hasLoadedQueueOnce = false;
@@ -181,6 +183,7 @@
 
   function renderQueue(allEntries) {
     const active = allEntries.filter((e) => e.status === "waiting" || e.status === "serving");
+    currentActiveQueue = active;
     const serving = active.find((e) => e.status === "serving");
     const waiting = active.filter((e) => e.status === "waiting");
     const done = allEntries.filter((e) => e.status === "done");
@@ -211,6 +214,21 @@
     els.statWaiting.textContent = String(waiting.length);
     els.statServing.textContent = serving ? formatToken(getTokenNum(serving)) : "00";
     els.statDone.textContent = String(done.length);
+
+    if (els.callNextBtn) {
+      if (serving && waiting[0]) {
+        els.callNextBtn.textContent = `⏭️ पूर्ण करून पुढचा (${formatToken(getTokenNum(waiting[0]))} ${waiting[0].customer_name}) बोलवा`;
+        els.callNextBtn.classList.remove("hidden");
+      } else if (serving) {
+        els.callNextBtn.textContent = `✅ खुर्चीवरील सेवा पूर्ण करा (${formatToken(getTokenNum(serving))})`;
+        els.callNextBtn.classList.remove("hidden");
+      } else if (waiting[0]) {
+        els.callNextBtn.textContent = `✂️ पुढचा ग्राहक खुर्चीवर बोलवा (${formatToken(getTokenNum(waiting[0]))} ${waiting[0].customer_name})`;
+        els.callNextBtn.classList.remove("hidden");
+      } else {
+        els.callNextBtn.classList.add("hidden");
+      }
+    }
 
     if (active.length === 0) {
       els.adminQueueList.innerHTML = `
@@ -244,9 +262,8 @@
                 ${
                   !isServing
                     ? `<button class="btn btn-gold btn-sm" data-action="serving" data-id="${escapeHtml(item.id)}" type="button">✂️ खुर्चीवर बोलवा</button>`
-                    : ""
+                    : `<button class="btn btn-success btn-sm" data-action="done" data-id="${escapeHtml(item.id)}" type="button">✅ पूर्ण झाले (Done)</button>`
                 }
-                <button class="btn btn-success btn-sm" data-action="done" data-id="${escapeHtml(item.id)}" type="button">✅ पूर्ण झाले (Done)</button>
                 <button class="btn btn-danger-outline btn-sm" data-action="cancelled" data-id="${escapeHtml(item.id)}" type="button">✕ रद्द करा</button>
               </div>
             </div>
@@ -408,6 +425,34 @@
     }
   }
 
+  async function handleCallNextOneTap() {
+    const servingList = currentActiveQueue.filter((e) => e.status === "serving");
+    const nextWaiting = currentActiveQueue.find((e) => e.status === "waiting");
+    if (servingList.length === 0 && !nextWaiting) return;
+
+    els.callNextBtn.disabled = true;
+    try {
+      for (const s of servingList) {
+        await Store.updateQueueStatus(s.id, "done");
+      }
+      if (nextWaiting) {
+        await Store.updateQueueStatus(nextWaiting.id, "serving");
+        showToast(
+          servingList.length
+            ? `पूर्ण झाले! पुढील ग्राहक ${formatToken(getTokenNum(nextWaiting))} ला खुर्चीवर बोलावले.`
+            : `ग्राहक ${formatToken(getTokenNum(nextWaiting))} ला खुर्चीवर बोलावले!`
+        );
+      } else {
+        showToast("खुर्चीवरील सेवा पूर्ण झाली!");
+      }
+      await refreshDashboard();
+    } catch (err) {
+      showToast("त्रुटी: " + err.message);
+    } finally {
+      els.callNextBtn.disabled = false;
+    }
+  }
+
   async function handleToggleShop() {
     if (!currentSettings) return;
     const nextOpen = currentSettings.is_open === false;
@@ -551,6 +596,9 @@
       showToast("तुम्ही लॉगआउट झालात.");
     });
     els.adminRefreshBtn.addEventListener("click", refreshDashboard);
+    if (els.callNextBtn) {
+      els.callNextBtn.addEventListener("click", handleCallNextOneTap);
+    }
     els.adminQueueList.addEventListener("click", handleQueueAction);
     els.toggleOpenBtn.addEventListener("click", handleToggleShop);
     els.walkinForm.addEventListener("submit", handleWalkinSubmit);
