@@ -599,6 +599,20 @@ body.admin-body {
   color: var(--cream-card);
 }
 
+.my-token-actions {
+  margin-top: 12px;
+}
+
+.my-token-actions .btn-danger-outline {
+  background: rgba(153, 27, 27, 0.2);
+  border-color: rgba(252, 165, 165, 0.5);
+  color: #fecaca;
+}
+
+.my-token-actions .btn-danger-outline:hover:not(:disabled) {
+  background: rgba(153, 27, 27, 0.38);
+}
+
 .my-token-hint {
   margin: 9px 0 0;
   font-size: 0.81rem;

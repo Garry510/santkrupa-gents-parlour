@@ -22,6 +22,8 @@
     myTokenService: document.getElementById("myTokenService"),
     myTokenBadge: document.getElementById("myTokenBadge"),
     myTokenAheadBox: document.getElementById("myTokenAheadBox"),
+    myTokenActions: document.getElementById("myTokenActions"),
+    withdrawMyTokenBtn: document.getElementById("withdrawMyTokenBtn"),
     myAheadCount: document.getElementById("myAheadCount"),
     myWaitMins: document.getElementById("myWaitMins"),
     shopClosedNotice: document.getElementById("shopClosedNotice"),
@@ -55,6 +57,10 @@
 
   let currentSettings = null;
   let activeQueue = [];
+
+  function getTokenNum(item) {
+    return item.display_token || item.token_number;
+  }
 
   function formatToken(num) {
     return "#" + String(num).padStart(2, "0");
@@ -101,7 +107,8 @@
         token_number: entry.token_number,
         queue_date: entry.queue_date,
         customer_name: entry.customer_name,
-        service_name: entry.service_name
+        service_name: entry.service_name,
+        cancel_secret: entry.cancel_secret || ""
       })
     );
   }
@@ -156,10 +163,10 @@
     els.waitingCount.textContent = String(waitingList.length);
 
     if (serving) {
-      els.nowServingToken.textContent = formatToken(serving.token_number);
+      els.nowServingToken.textContent = formatToken(getTokenNum(serving));
       els.nowServingName.textContent = serving.customer_name;
     } else if (waitingList[0]) {
-      els.nowServingToken.textContent = formatToken(waitingList[0].token_number);
+      els.nowServingToken.textContent = formatToken(getTokenNum(waitingList[0]));
       els.nowServingName.textContent = "पुढील नंबर तयार";
     } else {
       els.nowServingToken.textContent = "#01";
@@ -175,7 +182,7 @@
       const mine = entries.find((e) => e.id === saved.id);
       if (mine) {
         els.myTokenCard.classList.remove("hidden");
-        els.myTokenNumber.textContent = formatToken(mine.token_number);
+        els.myTokenNumber.textContent = formatToken(getTokenNum(mine));
         els.myTokenName.textContent = mine.customer_name;
         els.myTokenService.textContent = mine.service_name;
 
@@ -184,14 +191,17 @@
           els.myTokenBadge.className = "badge badge-serving";
           els.myTokenAheadBox.innerHTML =
             "🎉 <strong>कृपया खुर्चीवर या!</strong> तुमची सेवा सुरू होत आहे.";
+          if (els.myTokenActions) els.myTokenActions.classList.add("hidden");
         } else {
-          const aheadEntries = entries.filter(
-            (e) => e.token_number < mine.token_number && (e.status === "waiting" || e.status === "serving")
-          );
+          const myIdx = entries.findIndex((e) => e.id === mine.id);
+          const aheadEntries = myIdx > 0 ? entries.slice(0, myIdx) : [];
           const aheadMins = aheadEntries.reduce((s, e) => s + (e.estimated_minutes || 20), 0);
           els.myTokenBadge.textContent = "प्रतीक्षेत";
           els.myTokenBadge.className = "badge badge-waiting";
           els.myTokenAheadBox.innerHTML = `तुमच्या आधी <strong>${aheadEntries.length}</strong> ग्राहक आहेत (अंदाजे <strong>${aheadMins}</strong> मिनिटे).`;
+          if (els.myTokenActions) {
+            els.myTokenActions.classList.toggle("hidden", !saved.cancel_secret);
+          }
         }
       } else {
         // Owner marked it done or cancelled -> automatically removed from customer dashboard!
@@ -221,7 +231,7 @@
         return `
           <div class="queue-row ${isServing ? "row-serving" : ""} ${isMine ? "row-mine" : ""}">
             <div class="queue-left">
-              <span class="token-pill ${isServing ? "token-serving" : ""}">${formatToken(item.token_number)}</span>
+              <span class="token-pill ${isServing ? "token-serving" : ""}">${formatToken(getTokenNum(item))}</span>
               <div>
                 <div class="q-name">
                   ${escapeHtml(item.customer_name)}
@@ -329,7 +339,7 @@
       els.joinQueueForm.reset();
 
       await refreshAll();
-      showToast(`तुमचा टोकन नंबर ${formatToken(created.token_number)} यशस्वीरित्या नोंदवला गेला!`);
+      showToast(`तुमचा टोकन नंबर ${formatToken(getTokenNum(created))} यशस्वीरित्या नोंदवला गेला!`);
       els.myTokenCard.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
       els.formError.textContent = "नोंदणी करताना अडचण आली: " + (err.message || "पुन्हा प्रयत्न करा.");
@@ -337,6 +347,33 @@
     } finally {
       els.submitJoinBtn.disabled = currentSettings && currentSettings.is_open === false;
       els.submitJoinBtn.innerHTML = origText;
+    }
+  }
+
+  async function handleWithdrawMyToken() {
+    const saved = getSavedMyToken();
+    if (!saved || !saved.id || !saved.cancel_secret) {
+      showToast("केवळ तुमचा स्वतःचा टोकन रद्द करता येतो.");
+      return;
+    }
+    if (!window.confirm("तुम्हाला तुमचा टोकन नंबर रांगेतून रद्द करायचा आहे का?")) {
+      return;
+    }
+
+    els.withdrawMyTokenBtn.disabled = true;
+    const origText = els.withdrawMyTokenBtn.textContent;
+    els.withdrawMyTokenBtn.textContent = "रद्द होत आहे...";
+
+    try {
+      await Store.withdrawMyToken(saved.id, saved.cancel_secret);
+      localStorage.removeItem(MY_TOKEN_STORAGE_KEY);
+      await refreshAll();
+      showToast("तुमचा टोकन नंबर रद्द केला गेला.");
+    } catch (err) {
+      showToast("रद्द करताना त्रुटी: " + (err.message || "पुन्हा प्रयत्न करा."));
+    } finally {
+      els.withdrawMyTokenBtn.disabled = false;
+      els.withdrawMyTokenBtn.textContent = origText;
     }
   }
 
@@ -380,6 +417,9 @@
     }
 
     els.joinQueueForm.addEventListener("submit", handleJoinSubmit);
+    if (els.withdrawMyTokenBtn) {
+      els.withdrawMyTokenBtn.addEventListener("click", handleWithdrawMyToken);
+    }
     els.refreshQueueBtn.addEventListener("click", () => {
       refreshAll();
       showToast("रांगेची माहिती ताजी केली!");

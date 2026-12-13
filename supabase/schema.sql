@@ -208,7 +208,51 @@ CREATE POLICY "Admin can delete from shop-photos bucket"
   TO authenticated
   USING (bucket_id = 'shop-photos');
 
--- 8. Enable Supabase Realtime for live updates
+-- 8. Per-customer secret table & secure self-withdrawal RPC
+CREATE TABLE IF NOT EXISTS public.queue_secrets (
+  entry_id UUID PRIMARY KEY REFERENCES public.queue_entries(id) ON DELETE CASCADE,
+  secret TEXT NOT NULL CHECK (char_length(secret) >= 16),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.queue_secrets ENABLE ROW LEVEL SECURITY;
+GRANT INSERT ON public.queue_secrets TO anon, authenticated;
+
+DROP POLICY IF EXISTS "Public can register own secret" ON public.queue_secrets;
+CREATE POLICY "Public can register own secret"
+  ON public.queue_secrets FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (true);
+
+CREATE OR REPLACE FUNCTION public.withdraw_my_token(p_entry_id UUID, p_secret TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  updated_rows INTEGER;
+BEGIN
+  IF p_secret IS NULL OR char_length(p_secret) < 16 THEN
+    RETURN FALSE;
+  END IF;
+
+  UPDATE public.queue_entries q
+  SET status = 'cancelled', updated_at = NOW()
+  FROM public.queue_secrets s
+  WHERE q.id = p_entry_id
+    AND s.entry_id = q.id
+    AND s.secret = p_secret
+    AND q.status = 'waiting';
+
+  GET DIAGNOSTICS updated_rows = ROW_COUNT;
+  RETURN updated_rows > 0;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.withdraw_my_token(UUID, TEXT) TO anon, authenticated;
+
+-- 9. Enable Supabase Realtime for live updates
 DO $$
 BEGIN
   IF NOT EXISTS (

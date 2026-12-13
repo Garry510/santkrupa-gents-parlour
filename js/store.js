@@ -171,33 +171,37 @@
       const sb = getSupabase();
       if (!sb) {
         const state = loadDemoState();
-        return state.queue
-          .filter((item) => item.queue_date === today)
+        const todayAll = state.queue.filter((item) => item.queue_date === today);
+        const withDisplay = assignBatchDisplayTokens(todayAll);
+        return withDisplay
           .filter((item) => includeCompleted || item.status === "waiting" || item.status === "serving")
-          .sort((a, b) => a.token_number - b.token_number);
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at) || a.token_number - b.token_number);
       }
 
       const columns = includeCompleted
         ? "*"
-        : "id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at";
+        : "id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at, updated_at";
 
-      let query = sb
+      const { data, error } = await sb
         .from("queue_entries")
         .select(columns)
         .eq("queue_date", today)
+        .order("created_at", { ascending: true })
         .order("token_number", { ascending: true });
-
-      if (!includeCompleted) {
-        query = query.in("status", ["waiting", "serving"]);
-      }
-
-      const { data, error } = await query;
       if (error) throw error;
-      return data || [];
+
+      const withDisplay = assignBatchDisplayTokens(data || []);
+      return withDisplay.filter(
+        (item) => includeCompleted || item.status === "waiting" || item.status === "serving"
+      );
     },
 
     async joinQueue({ customerName, phone, serviceName, estimatedMinutes }) {
       const today = getTodayIST();
+      const cancelSecret =
+        global.crypto && typeof global.crypto.randomUUID === "function"
+          ? global.crypto.randomUUID()
+          : "sec-" + Date.now() + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
       const sb = getSupabase();
       if (!sb) {
         const state = loadDemoState();
@@ -205,16 +209,20 @@
           (q) => q.queue_date === today && (q.status === "waiting" || q.status === "serving")
         );
         const nextToken = activeToday.reduce((m, q) => Math.max(m, q.token_number), 0) + 1;
+        const nowIso = new Date().toISOString();
         const entry = {
           id: "demo-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           token_number: nextToken,
+          display_token: nextToken,
           queue_date: today,
           customer_name: customerName.trim(),
           phone: (phone || "").trim(),
           service_name: serviceName,
           estimated_minutes: estimatedMinutes || 20,
           status: "waiting",
-          created_at: new Date().toISOString()
+          cancel_secret: cancelSecret,
+          created_at: nowIso,
+          updated_at: nowIso
         };
         state.queue.push(entry);
         saveDemoState(state);
@@ -230,10 +238,46 @@
           estimated_minutes: estimatedMinutes || 20,
           status: "waiting"
         })
-        .select("id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at")
+        .select("id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at, updated_at")
         .single();
       if (error) throw error;
-      return data;
+
+      // Register private per-token withdrawal secret (unreadable by public SELECT)
+      await sb.from("queue_secrets").insert({ entry_id: data.id, secret: cancelSecret });
+
+      const activeList = await this.getTodayQueue(false);
+      const matched = activeList.find((x) => x.id === data.id);
+      return { ...(matched || { ...data, display_token: activeList.length || 1 }), cancel_secret: cancelSecret };
+    },
+
+    async withdrawMyToken(id, secret) {
+      if (!id || !secret) {
+        throw new Error("केवळ तुम्ही लावलेला टोकनच रद्द करता येतो.");
+      }
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        const idx = state.queue.findIndex(
+          (q) => q.id === id && q.cancel_secret === secret && q.status === "waiting"
+        );
+        if (idx === -1) {
+          throw new Error("हा टोकन रद्द करता येत नाही.");
+        }
+        state.queue[idx].status = "cancelled";
+        state.queue[idx].updated_at = new Date().toISOString();
+        saveDemoState(state);
+        return true;
+      }
+
+      const { data, error } = await sb.rpc("withdraw_my_token", {
+        p_entry_id: id,
+        p_secret: secret
+      });
+      if (error) throw error;
+      if (!data) {
+        throw new Error("हा टोकन आधीच पूर्ण/रद्द झाला आहे किंवा तुम्ही लावलेला नाही.");
+      }
+      return true;
     },
 
     async updateQueueStatus(id, status) {
@@ -518,6 +562,32 @@
       };
     }
   };
+
+  function assignBatchDisplayTokens(todayRows) {
+    const sorted = (todayRows || []).slice().sort((a, b) => {
+      const ta = new Date(a.created_at).getTime();
+      const tb = new Date(b.created_at).getTime();
+      if (ta !== tb) return ta - tb;
+      return (a.token_number || 0) - (b.token_number || 0);
+    });
+
+    let batchCounter = 0;
+    return sorted.map((row, idx) => {
+      const rowCreated = new Date(row.created_at).getTime();
+      let hadActiveAhead = false;
+      for (let j = 0; j < idx; j++) {
+        const prev = sorted[j];
+        const prevActiveNow = prev.status === "waiting" || prev.status === "serving";
+        const prevEndedAt = new Date(prev.updated_at || prev.created_at).getTime();
+        if (prevActiveNow || prevEndedAt > rowCreated) {
+          hadActiveAhead = true;
+          break;
+        }
+      }
+      batchCounter = hadActiveAhead ? batchCounter + 1 : 1;
+      return { ...row, display_token: batchCounter };
+    });
+  }
 
   function canvasToBlob(canvas, mime, quality) {
     return new Promise((resolve) => {

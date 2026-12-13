@@ -55,6 +55,10 @@
   let currentServices = (cfg.SERVICES || []).map((s) => ({ ...s }));
   let unsubscribeRealtime = null;
 
+  function getTokenNum(item) {
+    return item.display_token || item.token_number;
+  }
+
   function formatToken(num) {
     return "#" + String(num).padStart(2, "0");
   }
@@ -175,7 +179,7 @@
     const done = allEntries.filter((e) => e.status === "done");
 
     els.statWaiting.textContent = String(waiting.length);
-    els.statServing.textContent = serving ? formatToken(serving.token_number) : "--";
+    els.statServing.textContent = serving ? formatToken(getTokenNum(serving)) : "--";
     els.statDone.textContent = String(done.length);
 
     if (active.length === 0) {
@@ -193,7 +197,7 @@
             <div class="admin-queue-item ${isServing ? "item-serving" : ""}">
               <div class="aq-top">
                 <div class="aq-identity">
-                  <span class="token-pill ${isServing ? "token-serving" : ""}">${formatToken(item.token_number)}</span>
+                  <span class="token-pill ${isServing ? "token-serving" : ""}">${formatToken(getTokenNum(item))}</span>
                   <div>
                     <strong class="aq-name">${escapeHtml(item.customer_name)}</strong>
                     <div class="aq-meta">
@@ -230,7 +234,7 @@
         .map(
           (item) => `
           <div class="completed-row">
-            <span><strong>${formatToken(item.token_number)}</strong> — ${escapeHtml(item.customer_name)}</span>
+            <span><strong>${formatToken(getTokenNum(item))}</strong> — ${escapeHtml(item.customer_name)}</span>
             <span class="muted-text">${escapeHtml(item.service_name)}</span>
           </div>
         `
@@ -394,7 +398,7 @@
         estimatedMinutes: srv.minutes
       });
       els.walkinForm.reset();
-      showToast(`टोकन ${formatToken(created.token_number)} जोडले!`);
+      showToast(`टोकन ${formatToken(getTokenNum(created))} जोडले!`);
       refreshDashboard();
     } catch (err) {
       showToast("त्रुटी: " + err.message);
