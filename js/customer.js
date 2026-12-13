@@ -158,9 +158,12 @@
     if (serving) {
       els.nowServingToken.textContent = formatToken(serving.token_number);
       els.nowServingName.textContent = serving.customer_name;
+    } else if (waitingList[0]) {
+      els.nowServingToken.textContent = formatToken(waitingList[0].token_number);
+      els.nowServingName.textContent = "पुढील नंबर तयार";
     } else {
-      els.nowServingToken.textContent = waitingList[0] ? formatToken(waitingList[0].token_number) : "--";
-      els.nowServingName.textContent = waitingList[0] ? "पुढील नंबर तयार" : "रांग मोकळी आहे";
+      els.nowServingToken.textContent = "#01";
+      els.nowServingName.textContent = "रांग मोकळी (#01 पासून)";
     }
 
     const totalWaitMins = entries.reduce((sum, item) => sum + (item.estimated_minutes || 20), 0);
@@ -169,7 +172,7 @@
     // Update customer's own active token card
     const saved = getSavedMyToken();
     if (saved) {
-      const mine = entries.find((e) => e.id === saved.id || e.token_number === saved.token_number);
+      const mine = entries.find((e) => e.id === saved.id);
       if (mine) {
         els.myTokenCard.classList.remove("hidden");
         els.myTokenNumber.textContent = formatToken(mine.token_number);

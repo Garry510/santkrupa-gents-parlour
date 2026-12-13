@@ -60,7 +60,8 @@ BEGIN
   SELECT COALESCE(MAX(token_number), 0) + 1
   INTO next_token
   FROM public.queue_entries
-  WHERE queue_date = ist_today;
+  WHERE queue_date = ist_today
+    AND status IN ('waiting', 'serving');
 
   NEW.token_number := next_token;
   NEW.updated_at := NOW();

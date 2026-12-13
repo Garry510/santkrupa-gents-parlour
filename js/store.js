@@ -201,8 +201,10 @@
       const sb = getSupabase();
       if (!sb) {
         const state = loadDemoState();
-        const todayEntries = state.queue.filter((q) => q.queue_date === today);
-        const nextToken = todayEntries.reduce((m, q) => Math.max(m, q.token_number), 0) + 1;
+        const activeToday = state.queue.filter(
+          (q) => q.queue_date === today && (q.status === "waiting" || q.status === "serving")
+        );
+        const nextToken = activeToday.reduce((m, q) => Math.max(m, q.token_number), 0) + 1;
         const entry = {
           id: "demo-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           token_number: nextToken,
