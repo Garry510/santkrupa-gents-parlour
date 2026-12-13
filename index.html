@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1C1917" />
+  <title>संतकृपा जेन्ट्स पार्लर | ऑनलाईन रांग व टोकन</title>
+  <meta name="description" content="संतकृपा जेन्ट्स पार्लरमध्ये QR कोड स्कॅन करून घरबसल्या रांगेत नंबर लावा आणि थेट प्रतीक्षा यादी पहा." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Demo Notice Banner (auto-hidden when Supabase is configured) -->
+  <div id="demoBanner" class="demo-banner hidden" role="status">
+    <span>🛠️ <strong>डेमो मोड:</strong> Supabase कीज जोडल्यानंतर हे Live होईल.</span>
+    <a href="admin.html">मालक पॅनेल पहा →</a>
+  </div>
+
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">💈</div>
+        <div>
+          <h1 id="shopTitle">संतकृपा जेन्ट्स पार्लर</h1>
+          <p class="brand-sub">Santkrupa Gents Parlour • स्मार्ट टोकन सेवा</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openQrBtn" class="btn btn-outline-gold btn-sm" type="button" aria-label="QR कोड पहा">
+          <span>📱 QR कोड</span>
+        </button>
+        <a href="admin.html" class="btn btn-ghost-light btn-sm" title="मालक लॉगिन">
+          <span>🔐 मालक</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Status Card -->
+    <section class="hero-card" aria-label="दुकानाची सद्यस्थिती">
+      <div class="hero-top">
+        <span id="shopStatusBadge" class="status-pill status-open">
+          <span class="pulse-dot"></span>
+          <span id="shopStatusText">दुकान सुरू आहे</span>
+        </span>
+        <span id="shopHoursText" class="hours-badge">सकाळी ८:०० ते रात्री ९:००</span>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-box">
+          <span class="metric-label">सध्या रांगेत</span>
+          <strong id="waitingCount" class="metric-value">0</strong>
+          <span class="metric-sub">ग्राहक प्रतीक्षेत</span>
+        </div>
+        <div class="metric-box metric-highlight">
+          <span class="metric-label">खुर्चीवर सुरू</span>
+          <strong id="nowServingToken" class="metric-value">--</strong>
+          <span id="nowServingName" class="metric-sub">लवकरच सुरू</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">अंदाजे प्रतीक्षा</span>
+          <strong id="estWaitTime" class="metric-value">0 मि.</strong>
+          <span class="metric-sub">नवीन नंबरसाठी</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer's Active Token Card (Shown automatically after joining) -->
+    <section id="myTokenCard" class="my-token-card hidden" aria-live="polite">
+      <div class="my-token-header">
+        <div>
+          <span class="my-token-tag">तुमचा टोकन नंबर</span>
+          <div class="my-token-row">
+            <strong id="myTokenNumber" class="my-token-num">#01</strong>
+            <div>
+              <p id="myTokenName" class="my-token-name"></p>
+              <p id="myTokenService" class="my-token-service"></p>
+            </div>
+          </div>
+        </div>
+        <span id="myTokenBadge" class="badge badge-waiting">प्रतीक्षेत</span>
+      </div>
+      <div id="myTokenAheadBox" class="my-token-ahead">
+        तुमच्या आधी <strong id="myAheadCount">0</strong> ग्राहक आहेत (अंदाजे <strong id="myWaitMins">0</strong> मिनिटे).
+      </div>
+      <p class="my-token-hint">
+        ✅ तुमचा नंबर येताच मालक तुम्हाला खुर्चीवर बोलावतील. नंबर पूर्ण होताच तो आपोआप यादीतून निघून जाईल.
+      </p>
+    </section>
+
+    <!-- Join Queue Form -->
+    <section id="joinSection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>रांगेत तुमचा नंबर लावा</h2>
+          <p class="section-desc">दुकानात वाट पाहण्याची गरज नाही — नाव टाका आणि टोकन मिळवा.</p>
+        </div>
+        <span class="step-pill">१० सेकंदात नोंदणी</span>
+      </div>
+
+      <div id="shopClosedNotice" class="alert-box alert-warning hidden">
+        ⏸️ दुकान सध्या तात्पुरते बंद आहे. कृपया दुकान सुरू झाल्यावर पुन्हा प्रयत्न करा.
+      </div>
+
+      <form id="joinQueueForm" class="queue-form" novalidate>
+        <div class="form-group">
+          <label for="customerName">तुमचे नाव <span class="req">*</span></label>
+          <input
+            id="customerName"
+            name="customerName"
+            type="text"
+            placeholder="उदा. राहुल पाटील"
+            required
+            minlength="2"
+            maxlength="40"
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="customerPhone">मोबाईल नंबर <span class="opt">(ऐच्छिक)</span></label>
+          <input
+            id="customerPhone"
+            name="customerPhone"
+            type="tel"
+            inputmode="numeric"
+            placeholder="उदा. 9876543210"
+            maxlength="10"
+            autocomplete="tel"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>कोणती सेवा हवी आहे? <span class="req">*</span></label>
+          <div id="serviceOptionsGrid" class="service-chips" role="radiogroup" aria-label="सेवा निवडा">
+            <!-- Populated from config.js -->
+          </div>
+        </div>
+
+        <div id="formError" class="form-error hidden" role="alert"></div>
+
+        <button id="submitJoinBtn" type="submit" class="btn btn-primary btn-lg btn-block">
+          <span>माझा नंबर लावा (Get Token)</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Live Queue List -->
+    <section id="queueSection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>सध्याची थेट रांग (Live Queue)</h2>
+          <p class="section-desc">सेवा पूर्ण होताच ग्राहकाचे नाव आपोआप यादीतून हटते.</p>
+        </div>
+        <button id="refreshQueueBtn" class="btn btn-outline btn-sm" type="button" title="ताजी माहिती पहा">
+          🔄 ताजे करा
+        </button>
+      </div>
+
+      <div id="queueList" class="queue-list" aria-live="polite">
+        <div class="empty-state">माहिती लोड होत आहे...</div>
+      </div>
+    </section>
+
+    <!-- Photo Gallery (Loaded from Supabase Storage / shop_photos) -->
+    <section id="gallerySection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>आमचे दुकान व हेअर स्टाईल गॅलरी</h2>
+          <p class="section-desc">नवीनतम हेअर कट्स आणि पार्लरचे फोटो पहा.</p>
+        </div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Services & Rate Card -->
+    <section id="ratesSection" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>सेवा व दरपत्रक (Rate Card)</h2>
+          <p class="section-desc">स्वच्छता, उत्तम सेवा आणि माफक दर.</p>
+        </div>
+      </div>
+      <div id="ratesGrid" class="rates-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Shop Contact & Footer Info -->
+    <section class="card contact-card">
+      <div class="contact-info">
+        <h3>📍 <span id="contactShopName">संतकृपा जेन्ट्स पार्लर</span></h3>
+        <p id="shopAddressText">मेन रोड, बाजारपेठ जवळ, महाराष्ट्र</p>
+        <p class="contact-hours">🕒 <span id="footerHoursText">सकाळी ८:०० ते रात्री ९:००</span></p>
+      </div>
+      <div class="contact-actions">
+        <a id="callShopLink" href="tel:+919876543210" class="btn btn-gold">
+          📞 कॉल करा
+        </a>
+        <a href="admin.html" class="btn btn-outline">
+          🔐 मालक लॉगिन
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="मोबाईल मेनू">
+    <a href="#joinSection" class="bottom-nav-item active">
+      <span class="nav-ico">🎫</span>
+      <span>नंबर लावा</span>
+    </a>
+    <a href="#queueSection" class="bottom-nav-item">
+      <span class="nav-ico">👥</span>
+      <span>रांग पहा</span>
+    </a>
+    <a href="#gallerySection" class="bottom-nav-item">
+      <span class="nav-ico">📸</span>
+      <span>गॅलरी</span>
+    </a>
+    <a href="#ratesSection" class="bottom-nav-item">
+      <span class="nav-ico">💈</span>
+      <span>दरपत्रक</span>
+    </a>
+    <a href="admin.html" class="bottom-nav-item">
+      <span class="nav-ico">🔐</span>
+      <span>मालक</span>
+    </a>
+  </nav>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-backdrop" id="qrModalBackdrop"></div>
+    <div class="modal-card">
+      <button id="closeQrBtn" class="modal-close" type="button" aria-label="बंद करा">✕</button>
+      <h3 id="qrModalTitle">QR कोड स्कॅन करा</h3>
+      <p class="modal-sub">ग्राहकांनी हा QR कोड स्कॅन केल्यास थेट रांगेत नंबर लावता येईल.</p>
+      <div id="customerQrBox" class="qr-box"></div>
+      <p id="qrUrlText" class="qr-url"></p>
+      <button id="copyLinkBtn" class="btn btn-primary btn-block" type="button">
+        🔗 लिंक कॉपी करा
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+</html>

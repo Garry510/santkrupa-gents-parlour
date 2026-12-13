@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1C1917" />
+  <title>मालक अ‍ॅडमिन पॅनेल | संतकृपा जेन्ट्स पार्लर</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="admin-body">
+  <div id="demoBanner" class="demo-banner hidden" role="status">
+    <span>🛠️ <strong>डेमो मोड:</strong> कोणताही ईमेल व पासवर्ड वापरून लॉगिन टेस्ट करा.</span>
+    <a href="index.html">ग्राहक पेज पहा →</a>
+  </div>
+
+  <!-- Admin Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🔐</div>
+        <div>
+          <h1>मालक पॅनेल (Admin)</h1>
+          <p class="brand-sub">संतकृपा जेन्ट्स पार्लर • रांग व्यवस्थापन</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline-gold btn-sm">👥 ग्राहक पेज</a>
+        <button id="logoutBtn" class="btn btn-ghost-light btn-sm hidden" type="button">लॉगआउट</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Login View -->
+    <section id="loginSection" class="card login-card">
+      <div class="login-head">
+        <div class="login-ico">💈</div>
+        <h2>दुकान मालक लॉगिन</h2>
+        <p>रांग व्यवस्थापित करण्यासाठी व फोटो अपलोड करण्यासाठी Supabase खात्याने लॉगिन करा.</p>
+      </div>
+
+      <form id="adminLoginForm" class="queue-form" novalidate>
+        <div class="form-group">
+          <label for="adminEmail">ईमेल (Email)</label>
+          <input id="adminEmail" type="email" placeholder="owner@santkrupa.in" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">पासवर्ड (Password)</label>
+          <input id="adminPassword" type="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="form-error hidden" role="alert"></div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block">
+          लॉगिन करा (Login)
+        </button>
+      </form>
+      <p id="demoLoginHint" class="login-demo-hint hidden">
+        💡 डेमो मोडमध्ये तुम्ही कोणताही ईमेल (उदा. <code>owner@shop.in</code>) आणि पासवर्ड टाकून पॅनेल वापरू शकता.
+      </p>
+    </section>
+
+    <!-- Admin Dashboard (Hidden until logged in) -->
+    <div id="adminDashboard" class="hidden">
+      <!-- Top Summary Metrics -->
+      <section class="admin-stats">
+        <div class="stat-card">
+          <span>प्रतीक्षेत</span>
+          <strong id="statWaiting">0</strong>
+        </div>
+        <div class="stat-card stat-serving">
+          <span>खुर्चीवर सुरू</span>
+          <strong id="statServing">--</strong>
+        </div>
+        <div class="stat-card stat-done">
+          <span>आज पूर्ण</span>
+          <strong id="statDone">0</strong>
+        </div>
+      </section>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="queueTab" type="button">✂️ रांग व्यवस्थापन</button>
+        <button class="tab-btn" data-tab="photosTab" type="button">📸 फोटो अपलोड</button>
+        <button class="tab-btn" data-tab="qrTab" type="button">📱 QR पोस्टर</button>
+        <button class="tab-btn" data-tab="settingsTab" type="button">⚙️ दुकान सेटिंग</button>
+      </div>
+
+      <!-- Tab 1: Queue Management -->
+      <section id="queueTab" class="tab-panel active">
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>सध्याची रांग (Queue Control)</h2>
+              <p class="section-desc">ग्राहकाचे काम पूर्ण झाल्यावर <strong>"पूर्ण झाले"</strong> दाबा — ते ग्राहक डॅशबोर्डवरून आपोआप निघून जाईल.</p>
+            </div>
+            <button id="adminRefreshBtn" class="btn btn-outline btn-sm" type="button">🔄 ताजे करा</button>
+          </div>
+
+          <!-- Quick Shop Toggle -->
+          <div class="quick-status-bar">
+            <div>
+              <strong>दुकानाची स्थिती:</strong>
+              <span id="adminShopStatusLabel" class="status-text-inline">सुरू आहे</span>
+            </div>
+            <button id="toggleOpenBtn" class="btn btn-sm btn-gold" type="button">दुकान बंद करा</button>
+          </div>
+
+          <div id="adminQueueList" class="admin-queue-list"></div>
+        </div>
+
+        <!-- Walk-in Add Form -->
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>+ थेट आलेला ग्राहक जोडा (Walk-in)</h2>
+              <p class="section-desc">मोबाईल नसलेल्या ग्राहकाचे नाव तुम्ही स्वतः रांगेत टाकू शकता.</p>
+            </div>
+          </div>
+          <form id="walkinForm" class="walkin-grid">
+            <input id="walkinName" type="text" placeholder="ग्राहकाचे नाव" required minlength="2" />
+            <select id="walkinService"></select>
+            <button type="submit" class="btn btn-primary">+ नंबर जोडा</button>
+          </form>
+        </div>
+
+        <!-- Completed Today History -->
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>आज पूर्ण झालेले ग्राहक</h2>
+              <p class="section-desc">केवळ मालकाला दिसणारी आजची नोंद.</p>
+            </div>
+          </div>
+          <div id="completedList" class="completed-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Photo Upload (Supabase Storage) -->
+      <section id="photosTab" class="tab-panel hidden">
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>दुकान व हेअर स्टाईल फोटो अपलोड करा</h2>
+              <p class="section-desc">हे फोटो Supabase Storage मध्ये सेव्ह होऊन ग्राहक पेजवर दिसतील.</p>
+            </div>
+          </div>
+          <form id="photoUploadForm" class="queue-form">
+            <div class="form-group">
+              <label for="photoTitle">फोटोचे नाव / शीर्षक</label>
+              <input id="photoTitle" type="text" placeholder="उदा. फेड हेअर कट / आमचे दुकान" required />
+            </div>
+            <div class="form-group">
+              <label for="photoCategory">प्रकार निवडा</label>
+              <select id="photoCategory">
+                <option value="हेअर स्टाईल">हेअर स्टाईल (Hairstyle)</option>
+                <option value="दाढी स्टाईल">दाढी स्टाईल (Beard Style)</option>
+                <option value="आमचे दुकान">आमचे दुकान (Shop Interior)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="photoFile">फोटो निवडा (कॅमेरा किंवा गॅलरी)</label>
+              <input id="photoFile" type="file" accept="image/*" required />
+            </div>
+            <button id="uploadPhotoBtn" type="submit" class="btn btn-primary btn-block">
+              📤 फोटो अपलोड करा
+            </button>
+          </form>
+        </div>
+
+        <div class="card section-block">
+          <h3>अपलोड केलेले फोटो</h3>
+          <div id="adminPhotoGrid" class="admin-photo-grid"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Printable QR Code Poster -->
+      <section id="qrTab" class="tab-panel hidden">
+        <div class="card section-block qr-poster-card" id="printablePoster">
+          <div class="poster-badge">💈 संतकृपा जेन्ट्स पार्लर 💈</div>
+          <h2 class="poster-title">रांगेत थांबण्याची गरज नाही!</h2>
+          <p class="poster-sub">खालील QR कोड मोबाईलने स्कॅन करा आणि तुमचा नंबर ऑनलाईन लावा:</p>
+          <div id="adminQrBox" class="qr-box qr-box-lg"></div>
+          <p id="adminQrUrl" class="qr-url"></p>
+          <div class="poster-steps">
+            <span>१. कॅमेरा / Google Lens ने QR स्कॅन करा</span>
+            <span>२. तुमचे नाव व सेवा निवडा</span>
+            <span>३. टोकन नंबर मिळवा व थेट रांग पहा</span>
+          </div>
+        </div>
+        <div class="poster-actions no-print">
+          <button id="printQrBtn" type="button" class="btn btn-primary btn-lg btn-block">
+            🖨️ QR पोस्टर प्रिंट / PDF सेव्ह करा
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 4: Shop Settings -->
+      <section id="settingsTab" class="tab-panel hidden">
+        <div class="card section-block">
+          <div class="section-head">
+            <div>
+              <h2>दुकानाची माहिती बदला</h2>
+              <p class="section-desc">वेळ, फोन नंबर आणि पत्ता येथे अपडेट करा.</p>
+            </div>
+          </div>
+          <form id="settingsForm" class="queue-form">
+            <div class="form-group">
+              <label for="setShopName">दुकानाचे नाव</label>
+              <input id="setShopName" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="setStatusMessage">स्थिती संदेश (Status Message)</label>
+              <input id="setStatusMessage" type="text" placeholder="उदा. दुकान सुरू आहे / जेवणाची सुट्टी" required />
+            </div>
+            <div class="form-group">
+              <label for="setHours">दुकानाची वेळ</label>
+              <input id="setHours" type="text" placeholder="सकाळी ८:०० ते रात्री ९:००" required />
+            </div>
+            <div class="form-group">
+              <label for="setPhone">संपर्क मोबाईल नंबर</label>
+              <input id="setPhone" type="tel" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="form-group">
+              <label for="setAddress">दुकानाचा पत्ता</label>
+              <input id="setAddress" type="text" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">💾 माहिती सेव्ह करा</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

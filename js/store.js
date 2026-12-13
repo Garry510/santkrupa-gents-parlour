@@ -1,0 +1,439 @@
+/**
+ * Unified Data Store for Santkrupa Gents Parlour
+ * Supports Supabase (Auth, Postgres Realtime, Storage) and automatic Local Demo Mode.
+ */
+(function (global) {
+  const cfg = global.PARLOUR_CONFIG || {};
+  const DEMO_KEY = "santkrupa_demo_db_v1";
+  const CHANNEL_NAME = "santkrupa_live_sync";
+
+  function isSupabaseConfigured() {
+    return (
+      typeof cfg.SUPABASE_URL === "string" &&
+      cfg.SUPABASE_URL.startsWith("https://") &&
+      !cfg.SUPABASE_URL.includes("YOUR_SUPABASE_URL") &&
+      typeof cfg.SUPABASE_ANON_KEY === "string" &&
+      cfg.SUPABASE_ANON_KEY.length > 20 &&
+      !cfg.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY") &&
+      typeof global.supabase !== "undefined"
+    );
+  }
+
+  function getTodayIST() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const ist = new Date(utc + 5.5 * 3600000);
+    return ist.toISOString().slice(0, 10);
+  }
+
+  function createDefaultDemoState() {
+    const today = getTodayIST();
+    return {
+      settings: {
+        id: 1,
+        shop_name: cfg.SHOP_NAME_MR || "संतकृपा जेन्ट्स पार्लर",
+        is_open: true,
+        status_message: "दुकान सुरू आहे",
+        avg_minutes_per_customer: 20,
+        shop_phone: "+91 98765 43210",
+        shop_address: "मेन रोड, बाजारपेठ जवळ, महाराष्ट्र",
+        opening_hours: "सकाळी ८:०० ते रात्री ९:००"
+      },
+      queue: [
+        {
+          id: "demo-1",
+          token_number: 1,
+          queue_date: today,
+          customer_name: "रोहन पाटील",
+          phone: "9876500001",
+          service_name: "हेअर कट + दाढी (Combo)",
+          estimated_minutes: 30,
+          status: "serving",
+          created_at: new Date(Date.now() - 25 * 60000).toISOString()
+        },
+        {
+          id: "demo-2",
+          token_number: 2,
+          queue_date: today,
+          customer_name: "अमित देशमुख",
+          phone: "9876500002",
+          service_name: "हेअर कट (Haircut)",
+          estimated_minutes: 20,
+          status: "waiting",
+          created_at: new Date(Date.now() - 12 * 60000).toISOString()
+        },
+        {
+          id: "demo-3",
+          token_number: 3,
+          queue_date: today,
+          customer_name: "संदिप जाधव",
+          phone: "9876500003",
+          service_name: "दाढी / शेव्हिंग (Shave)",
+          estimated_minutes: 15,
+          status: "waiting",
+          created_at: new Date(Date.now() - 5 * 60000).toISOString()
+        }
+      ],
+      photos: [],
+      demoSession: false
+    };
+  }
+
+  function loadDemoState() {
+    try {
+      const raw = localStorage.getItem(DEMO_KEY);
+      if (!raw) {
+        const init = createDefaultDemoState();
+        localStorage.setItem(DEMO_KEY, JSON.stringify(init));
+        return init;
+      }
+      const parsed = JSON.parse(raw);
+      const today = getTodayIST();
+      if (!Array.isArray(parsed.queue)) parsed.queue = [];
+      if (!Array.isArray(parsed.photos)) parsed.photos = [];
+      if (!parsed.settings) parsed.settings = createDefaultDemoState().settings;
+      // Keep demo queue fresh if date rolled over
+      const hasToday = parsed.queue.some((q) => q.queue_date === today);
+      if (!hasToday && parsed.queue.length === 0) {
+        parsed.queue = createDefaultDemoState().queue;
+      }
+      return parsed;
+    } catch {
+      return createDefaultDemoState();
+    }
+  }
+
+  let bc = null;
+  try {
+    if ("BroadcastChannel" in global) {
+      bc = new BroadcastChannel(CHANNEL_NAME);
+    }
+  } catch {
+    bc = null;
+  }
+
+  function saveDemoState(state) {
+    localStorage.setItem(DEMO_KEY, JSON.stringify(state));
+    if (bc) {
+      try {
+        bc.postMessage({ type: "demo_update", ts: Date.now() });
+      } catch {}
+    }
+  }
+
+  let sbClient = null;
+  function getSupabase() {
+    if (!isSupabaseConfigured()) return null;
+    if (!sbClient) {
+      sbClient = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    }
+    return sbClient;
+  }
+
+  const Store = {
+    isLiveSupabase: isSupabaseConfigured,
+    getTodayIST,
+
+    async getSettings() {
+      const sb = getSupabase();
+      if (!sb) {
+        return loadDemoState().settings;
+      }
+      const { data, error } = await sb
+        .from("shop_settings")
+        .select("*")
+        .eq("id", 1)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async updateSettings(patch) {
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        state.settings = { ...state.settings, ...patch, updated_at: new Date().toISOString() };
+        saveDemoState(state);
+        return state.settings;
+      }
+      const { data, error } = await sb
+        .from("shop_settings")
+        .update({ ...patch, updated_at: new Date().toISOString() })
+        .eq("id", 1)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async getTodayQueue(includeCompleted = false) {
+      const today = getTodayIST();
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        return state.queue
+          .filter((item) => item.queue_date === today)
+          .filter((item) => includeCompleted || item.status === "waiting" || item.status === "serving")
+          .sort((a, b) => a.token_number - b.token_number);
+      }
+
+      const columns = includeCompleted
+        ? "*"
+        : "id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at";
+
+      let query = sb
+        .from("queue_entries")
+        .select(columns)
+        .eq("queue_date", today)
+        .order("token_number", { ascending: true });
+
+      if (!includeCompleted) {
+        query = query.in("status", ["waiting", "serving"]);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data || [];
+    },
+
+    async joinQueue({ customerName, phone, serviceName, estimatedMinutes }) {
+      const today = getTodayIST();
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        const todayEntries = state.queue.filter((q) => q.queue_date === today);
+        const nextToken = todayEntries.reduce((m, q) => Math.max(m, q.token_number), 0) + 1;
+        const entry = {
+          id: "demo-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          token_number: nextToken,
+          queue_date: today,
+          customer_name: customerName.trim(),
+          phone: (phone || "").trim(),
+          service_name: serviceName,
+          estimated_minutes: estimatedMinutes || 20,
+          status: "waiting",
+          created_at: new Date().toISOString()
+        };
+        state.queue.push(entry);
+        saveDemoState(state);
+        return entry;
+      }
+
+      const { data, error } = await sb
+        .from("queue_entries")
+        .insert({
+          customer_name: customerName.trim(),
+          phone: (phone || "").trim(),
+          service_name: serviceName,
+          estimated_minutes: estimatedMinutes || 20,
+          status: "waiting"
+        })
+        .select("id, token_number, queue_date, customer_name, service_name, estimated_minutes, status, created_at")
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async updateQueueStatus(id, status) {
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        const idx = state.queue.findIndex((q) => q.id === id);
+        if (idx === -1) throw new Error("ग्राहक सापडला नाही");
+        state.queue[idx].status = status;
+        state.queue[idx].updated_at = new Date().toISOString();
+        saveDemoState(state);
+        return state.queue[idx];
+      }
+
+      const { data, error } = await sb
+        .from("queue_entries")
+        .update({ status })
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async getPhotos() {
+      const sb = getSupabase();
+      if (!sb) {
+        return loadDemoState().photos.slice().reverse();
+      }
+      const { data, error } = await sb
+        .from("shop_photos")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+
+    async uploadPhoto(file, title, category) {
+      const sb = getSupabase();
+      if (!sb) {
+        // Store compressed preview DataURL in localStorage for demo mode
+        const dataUrl = await compressImageToDataUrl(file, 900, 0.78);
+        const state = loadDemoState();
+        const photo = {
+          id: "photo-" + Date.now(),
+          title: title.trim() || "आमचे दुकान",
+          category: category || "हेअर स्टाईल",
+          image_url: dataUrl,
+          storage_path: "demo/" + file.name,
+          created_at: new Date().toISOString()
+        };
+        state.photos.push(photo);
+        saveDemoState(state);
+        return photo;
+      }
+
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const filePath = `gallery/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+      const bucket = cfg.STORAGE_BUCKET || "shop-photos";
+
+      const { error: uploadErr } = await sb.storage
+        .from(bucket)
+        .upload(filePath, file, { cacheControl: "3600", upsert: false });
+      if (uploadErr) throw uploadErr;
+
+      const { data: urlData } = sb.storage.from(bucket).getPublicUrl(filePath);
+      const publicUrl = urlData.publicUrl;
+
+      const { data, error: dbErr } = await sb
+        .from("shop_photos")
+        .insert({
+          title: title.trim() || "आमचे दुकान",
+          category: category || "हेअर स्टाईल",
+          image_url: publicUrl,
+          storage_path: filePath
+        })
+        .select()
+        .single();
+      if (dbErr) throw dbErr;
+      return data;
+    },
+
+    async deletePhoto(photo) {
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        state.photos = state.photos.filter((p) => p.id !== photo.id);
+        saveDemoState(state);
+        return;
+      }
+      const bucket = cfg.STORAGE_BUCKET || "shop-photos";
+      if (photo.storage_path) {
+        await sb.storage.from(bucket).remove([photo.storage_path]);
+      }
+      const { error } = await sb.from("shop_photos").delete().eq("id", photo.id);
+      if (error) throw error;
+    },
+
+    async signInAdmin(email, password) {
+      const sb = getSupabase();
+      if (!sb) {
+        if (!email || !password) {
+          throw new Error("कृपया ईमेल आणि पासवर्ड टाका.");
+        }
+        const state = loadDemoState();
+        state.demoSession = true;
+        saveDemoState(state);
+        return { user: { email } };
+      }
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return data;
+    },
+
+    async signOutAdmin() {
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        state.demoSession = false;
+        saveDemoState(state);
+        return;
+      }
+      const { error } = await sb.auth.signOut();
+      if (error) throw error;
+    },
+
+    async getAdminSession() {
+      const sb = getSupabase();
+      if (!sb) {
+        const state = loadDemoState();
+        return state.demoSession ? { user: { email: "demo-owner@santkrupa.in" } } : null;
+      }
+      const { data, error } = await sb.auth.getSession();
+      if (error) return null;
+      return data.session;
+    },
+
+    subscribeRealtime(onChange) {
+      const sb = getSupabase();
+      if (!sb) {
+        const storageHandler = (e) => {
+          if (e.key === DEMO_KEY) onChange("storage");
+        };
+        global.addEventListener("storage", storageHandler);
+
+        let bcHandler = null;
+        if (bc) {
+          bcHandler = () => onChange("broadcast");
+          bc.addEventListener("message", bcHandler);
+        }
+        return () => {
+          global.removeEventListener("storage", storageHandler);
+          if (bc && bcHandler) bc.removeEventListener("message", bcHandler);
+        };
+      }
+
+      const channel = sb
+        .channel("santkrupa-realtime")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "queue_entries" },
+          () => onChange("queue")
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "shop_settings" },
+          () => onChange("settings")
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "shop_photos" },
+          () => onChange("photos")
+        )
+        .subscribe();
+
+      return () => {
+        sb.removeChannel(channel);
+      };
+    }
+  };
+
+  function compressImageToDataUrl(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  global.ParlourStore = Store;
+})(window);

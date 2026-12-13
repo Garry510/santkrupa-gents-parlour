@@ -1,0 +1,419 @@
+/**
+ * Owner Admin Dashboard Logic for Santkrupa Gents Parlour (Marathi)
+ */
+(function () {
+  const cfg = window.PARLOUR_CONFIG;
+  const Store = window.ParlourStore;
+
+  const els = {
+    demoBanner: document.getElementById("demoBanner"),
+    demoLoginHint: document.getElementById("demoLoginHint"),
+    logoutBtn: document.getElementById("logoutBtn"),
+    loginSection: document.getElementById("loginSection"),
+    adminDashboard: document.getElementById("adminDashboard"),
+    adminLoginForm: document.getElementById("adminLoginForm"),
+    adminEmail: document.getElementById("adminEmail"),
+    adminPassword: document.getElementById("adminPassword"),
+    loginError: document.getElementById("loginError"),
+    loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+    statWaiting: document.getElementById("statWaiting"),
+    statServing: document.getElementById("statServing"),
+    statDone: document.getElementById("statDone"),
+    adminRefreshBtn: document.getElementById("adminRefreshBtn"),
+    adminShopStatusLabel: document.getElementById("adminShopStatusLabel"),
+    toggleOpenBtn: document.getElementById("toggleOpenBtn"),
+    adminQueueList: document.getElementById("adminQueueList"),
+    completedList: document.getElementById("completedList"),
+    walkinForm: document.getElementById("walkinForm"),
+    walkinName: document.getElementById("walkinName"),
+    walkinService: document.getElementById("walkinService"),
+    photoUploadForm: document.getElementById("photoUploadForm"),
+    photoTitle: document.getElementById("photoTitle"),
+    photoCategory: document.getElementById("photoCategory"),
+    photoFile: document.getElementById("photoFile"),
+    uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
+    adminPhotoGrid: document.getElementById("adminPhotoGrid"),
+    adminQrBox: document.getElementById("adminQrBox"),
+    adminQrUrl: document.getElementById("adminQrUrl"),
+    printQrBtn: document.getElementById("printQrBtn"),
+    settingsForm: document.getElementById("settingsForm"),
+    setShopName: document.getElementById("setShopName"),
+    setStatusMessage: document.getElementById("setStatusMessage"),
+    setHours: document.getElementById("setHours"),
+    setPhone: document.getElementById("setPhone"),
+    setAddress: document.getElementById("setAddress"),
+    toast: document.getElementById("toast")
+  };
+
+  let currentSettings = null;
+  let unsubscribeRealtime = null;
+
+  function formatToken(num) {
+    return "#" + String(num).padStart(2, "0");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.remove("hidden");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => {
+      els.toast.classList.add("hidden");
+    }, 3000);
+  }
+
+  function populateWalkinServices() {
+    els.walkinService.innerHTML = cfg.SERVICES.map(
+      (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (₹${s.price})</option>`
+    ).join("");
+  }
+
+  function setupTabs() {
+    const buttons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.tab;
+        buttons.forEach((b) => b.classList.toggle("active", b === btn));
+        panels.forEach((p) => {
+          const isMatch = p.id === targetId;
+          p.classList.toggle("active", isMatch);
+          p.classList.toggle("hidden", !isMatch);
+        });
+      });
+    });
+  }
+
+  function renderQrPoster() {
+    const basePath = window.location.pathname.replace(/admin(\.html)?$/i, "");
+    const customerUrl = window.location.origin + basePath + "index.html?join=1";
+    els.adminQrUrl.textContent = customerUrl;
+    if (window.QRGen) {
+      els.adminQrBox.innerHTML = window.QRGen.toSvg(customerUrl, 250);
+    }
+  }
+
+  function renderSettings(settings) {
+    currentSettings = settings;
+    const isOpen = settings.is_open !== false;
+    els.adminShopStatusLabel.textContent = isOpen ? "🟢 सुरू आहे" : "🔴 बंद आहे";
+    els.toggleOpenBtn.textContent = isOpen ? "दुकान बंद करा" : "दुकान सुरू करा";
+
+    els.setShopName.value = settings.shop_name || cfg.SHOP_NAME_MR;
+    els.setStatusMessage.value = settings.status_message || "";
+    els.setHours.value = settings.opening_hours || "";
+    els.setPhone.value = settings.shop_phone || "";
+    els.setAddress.value = settings.shop_address || "";
+  }
+
+  function renderQueue(allEntries) {
+    const active = allEntries.filter((e) => e.status === "waiting" || e.status === "serving");
+    const serving = active.find((e) => e.status === "serving");
+    const waiting = active.filter((e) => e.status === "waiting");
+    const done = allEntries.filter((e) => e.status === "done");
+
+    els.statWaiting.textContent = String(waiting.length);
+    els.statServing.textContent = serving ? formatToken(serving.token_number) : "--";
+    els.statDone.textContent = String(done.length);
+
+    if (active.length === 0) {
+      els.adminQueueList.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-ico">✨</div>
+          <p>सध्या रांगेत कोणीही ग्राहक प्रतीक्षेत नाही.</p>
+        </div>
+      `;
+    } else {
+      els.adminQueueList.innerHTML = active
+        .map((item) => {
+          const isServing = item.status === "serving";
+          return `
+            <div class="admin-queue-item ${isServing ? "item-serving" : ""}">
+              <div class="aq-top">
+                <div class="aq-identity">
+                  <span class="token-pill ${isServing ? "token-serving" : ""}">${formatToken(item.token_number)}</span>
+                  <div>
+                    <strong class="aq-name">${escapeHtml(item.customer_name)}</strong>
+                    <div class="aq-meta">
+                      ${escapeHtml(item.service_name)}
+                      ${item.phone ? ` • 📞 <a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a>` : ""}
+                    </div>
+                  </div>
+                </div>
+                <span class="badge ${isServing ? "badge-serving" : "badge-waiting"}">
+                  ${isServing ? "✂️ खुर्चीवर सुरू" : "⏳ प्रतीक्षेत"}
+                </span>
+              </div>
+              <div class="aq-actions">
+                ${
+                  !isServing
+                    ? `<button class="btn btn-gold btn-sm" data-action="serving" data-id="${escapeHtml(item.id)}" type="button">✂️ खुर्चीवर बोलवा</button>`
+                    : ""
+                }
+                <button class="btn btn-success btn-sm" data-action="done" data-id="${escapeHtml(item.id)}" type="button">✅ पूर्ण झाले (Done)</button>
+                <button class="btn btn-danger-outline btn-sm" data-action="cancelled" data-id="${escapeHtml(item.id)}" type="button">✕ रद्द करा</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    if (done.length === 0) {
+      els.completedList.innerHTML = `<p class="muted-text">अजून एकही सेवा पूर्ण झालेली नाही.</p>`;
+    } else {
+      els.completedList.innerHTML = done
+        .slice()
+        .reverse()
+        .map(
+          (item) => `
+          <div class="completed-row">
+            <span><strong>${formatToken(item.token_number)}</strong> — ${escapeHtml(item.customer_name)}</span>
+            <span class="muted-text">${escapeHtml(item.service_name)}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+  }
+
+  function renderPhotos(photos) {
+    if (!photos || photos.length === 0) {
+      els.adminPhotoGrid.innerHTML = `<p class="muted-text">अजून एकही फोटो अपलोड केलेला नाही.</p>`;
+      return;
+    }
+
+    els.adminPhotoGrid.innerHTML = photos
+      .map(
+        (photo) => `
+        <div class="admin-photo-card">
+          <img src="${escapeHtml(photo.image_url)}" alt="${escapeHtml(photo.title)}" />
+          <div class="apc-body">
+            <div>
+              <strong>${escapeHtml(photo.title)}</strong>
+              <span class="apc-cat">${escapeHtml(photo.category || "")}</span>
+            </div>
+            <button class="btn btn-danger-outline btn-sm" data-delete-photo="${escapeHtml(photo.id)}" type="button">🗑️ हटवा</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    els.adminPhotoGrid.querySelectorAll("[data-delete-photo]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.deletePhoto;
+        const photo = photos.find((p) => p.id === id);
+        if (!photo) return;
+        btn.disabled = true;
+        try {
+          await Store.deletePhoto(photo);
+          showToast("फोटो हटवला गेला.");
+          refreshDashboard();
+        } catch (err) {
+          showToast("त्रुटी: " + err.message);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function refreshDashboard() {
+    try {
+      const [settings, queue, photos] = await Promise.all([
+        Store.getSettings(),
+        Store.getTodayQueue(true),
+        Store.getPhotos()
+      ]);
+      renderSettings(settings);
+      renderQueue(queue);
+      renderPhotos(photos);
+    } catch (err) {
+      console.error("Admin refresh failed:", err);
+      showToast("डेटा लोड करताना त्रुटी आली.");
+    }
+  }
+
+  function showDashboard() {
+    els.loginSection.classList.add("hidden");
+    els.adminDashboard.classList.remove("hidden");
+    els.logoutBtn.classList.remove("hidden");
+    renderQrPoster();
+    refreshDashboard();
+
+    if (unsubscribeRealtime) unsubscribeRealtime();
+    unsubscribeRealtime = Store.subscribeRealtime(() => {
+      refreshDashboard();
+    });
+  }
+
+  function showLogin() {
+    if (unsubscribeRealtime) {
+      unsubscribeRealtime();
+      unsubscribeRealtime = null;
+    }
+    els.adminDashboard.classList.add("hidden");
+    els.logoutBtn.classList.add("hidden");
+    els.loginSection.classList.remove("hidden");
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    els.loginError.classList.add("hidden");
+    els.loginSubmitBtn.disabled = true;
+    els.loginSubmitBtn.textContent = "लॉगिन होत आहे...";
+
+    try {
+      await Store.signInAdmin(els.adminEmail.value.trim(), els.adminPassword.value);
+      showToast("स्वागत आहे! लॉगिन यशस्वी.");
+      showDashboard();
+    } catch (err) {
+      els.loginError.textContent = "लॉगिन अयशस्वी: " + (err.message || "ईमेल किंवा पासवर्ड तपासा.");
+      els.loginError.classList.remove("hidden");
+    } finally {
+      els.loginSubmitBtn.disabled = false;
+      els.loginSubmitBtn.textContent = "लॉगिन करा (Login)";
+    }
+  }
+
+  async function handleQueueAction(e) {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+
+    btn.disabled = true;
+    try {
+      await Store.updateQueueStatus(id, action);
+      const msgs = {
+        serving: "ग्राहकाला खुर्चीवर बोलावले!",
+        done: "सेवा पूर्ण झाली! ग्राहक यादीतून हटवला.",
+        cancelled: "नंबर रद्द केला."
+      };
+      showToast(msgs[action] || "अपडेट झाले.");
+      await refreshDashboard();
+    } catch (err) {
+      showToast("त्रुटी: " + err.message);
+      btn.disabled = false;
+    }
+  }
+
+  async function handleToggleShop() {
+    if (!currentSettings) return;
+    const nextOpen = currentSettings.is_open === false;
+    try {
+      await Store.updateSettings({
+        is_open: nextOpen,
+        status_message: nextOpen ? "दुकान सुरू आहे" : "दुकान सध्या बंद आहे"
+      });
+      showToast(nextOpen ? "दुकान सुरू केले!" : "दुकान बंद केले!");
+      refreshDashboard();
+    } catch (err) {
+      showToast("त्रुटी: " + err.message);
+    }
+  }
+
+  async function handleWalkinSubmit(e) {
+    e.preventDefault();
+    const name = els.walkinName.value.trim();
+    if (name.length < 2) {
+      showToast("कृपया किमान २ अक्षरी नाव टाका.");
+      return;
+    }
+    const srv = cfg.SERVICES.find((s) => s.id === els.walkinService.value) || cfg.SERVICES[0];
+    try {
+      const created = await Store.joinQueue({
+        customerName: name,
+        phone: "",
+        serviceName: srv.name,
+        estimatedMinutes: srv.minutes
+      });
+      els.walkinForm.reset();
+      showToast(`टोकन ${formatToken(created.token_number)} जोडले!`);
+      refreshDashboard();
+    } catch (err) {
+      showToast("त्रुटी: " + err.message);
+    }
+  }
+
+  async function handlePhotoUpload(e) {
+    e.preventDefault();
+    const file = els.photoFile.files[0];
+    if (!file) {
+      showToast("कृपया फोटो निवडा.");
+      return;
+    }
+
+    els.uploadPhotoBtn.disabled = true;
+    els.uploadPhotoBtn.textContent = "अपलोड होत आहे...";
+    try {
+      await Store.uploadPhoto(file, els.photoTitle.value, els.photoCategory.value);
+      els.photoUploadForm.reset();
+      showToast("फोटो यशस्वीरित्या अपलोड झाला!");
+      refreshDashboard();
+    } catch (err) {
+      showToast("अपलोड अयशस्वी: " + err.message);
+    } finally {
+      els.uploadPhotoBtn.disabled = false;
+      els.uploadPhotoBtn.textContent = "📤 फोटो अपलोड करा";
+    }
+  }
+
+  async function handleSettingsSave(e) {
+    e.preventDefault();
+    try {
+      await Store.updateSettings({
+        shop_name: els.setShopName.value.trim(),
+        status_message: els.setStatusMessage.value.trim(),
+        opening_hours: els.setHours.value.trim(),
+        shop_phone: els.setPhone.value.trim(),
+        shop_address: els.setAddress.value.trim()
+      });
+      showToast("दुकानाची माहिती सेव्ह झाली!");
+      refreshDashboard();
+    } catch (err) {
+      showToast("सेव्ह करताना त्रुटी: " + err.message);
+    }
+  }
+
+  async function init() {
+    if (!Store.isLiveSupabase()) {
+      els.demoBanner.classList.remove("hidden");
+      els.demoLoginHint.classList.remove("hidden");
+    }
+
+    populateWalkinServices();
+    setupTabs();
+
+    els.adminLoginForm.addEventListener("submit", handleLogin);
+    els.logoutBtn.addEventListener("click", async () => {
+      await Store.signOutAdmin();
+      showLogin();
+      showToast("तुम्ही लॉगआउट झालात.");
+    });
+    els.adminRefreshBtn.addEventListener("click", refreshDashboard);
+    els.adminQueueList.addEventListener("click", handleQueueAction);
+    els.toggleOpenBtn.addEventListener("click", handleToggleShop);
+    els.walkinForm.addEventListener("submit", handleWalkinSubmit);
+    els.photoUploadForm.addEventListener("submit", handlePhotoUpload);
+    els.settingsForm.addEventListener("submit", handleSettingsSave);
+    els.printQrBtn.addEventListener("click", () => window.print());
+
+    const session = await Store.getAdminSession();
+    if (session) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

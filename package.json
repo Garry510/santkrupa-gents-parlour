@@ -1,0 +1,8 @@
+{
+  "name": "santkrupa-gents-parlour",
+  "version": "1.0.0",
+  "description": "Marathi QR-based queue management & gallery website for Santkrupa Gents Parlour using Supabase and Vercel",
+  "scripts": {
+    "dev": "npx serve ."
+  }
+}
